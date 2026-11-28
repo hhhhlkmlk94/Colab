@@ -203,7 +203,7 @@ def test_signed_out_renders_reason_copy_not_numbers():
         page.wait_idle()
     texts = _current_texts()
     assert "登录后即可加载您的计算单元余额。" in texts
-    assert not any("计算单元余额" in t for t in texts)
+    assert "计算单元余额" not in texts
 
 
 def test_refresh_disables_button_and_shows_spinner_over_old_values():
