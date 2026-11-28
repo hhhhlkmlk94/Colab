@@ -63,7 +63,7 @@ def build_credit_pill(
         bgcolor=ft.Colors.with_opacity(0.12, color),
         border=ft.Border.all(1, ft.Colors.with_opacity(0.25, color)),
         ink=True,
-        tooltip="Assistant credits, tap for details",
+        tooltip="助手额度，点击查看详情",
         on_click=on_click,
     )
 

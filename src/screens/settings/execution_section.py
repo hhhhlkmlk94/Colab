@@ -39,9 +39,9 @@ def build_execution_section(page: ft.Page, state, services) -> ft.Column:
     # push from a body.
     env_count = len(getattr(state, "default_env", {}) or {})
     env_summary = ft.Text(
-        f"{env_count} variable{'s' if env_count != 1 else ''} set"
+        f"已配置 {env_count} 个环境变量"
         if env_count
-        else "No default variables",
+        else "未设置默认变量",
         size=tokens.FONT_XS,
         color=ft.Colors.ON_SURFACE_VARIANT,
         italic=True,
@@ -68,14 +68,14 @@ def build_execution_section(page: ft.Page, state, services) -> ft.Column:
             state,
             working,
             on_save=_on_save,
-            title="Default Environment",
-            subtitle="Injected into every execution. Values are never logged or saved in plain text outside this store.",
-            managed_note="these defaults",
+            title="默认环境变量",
+            subtitle="每次执行代码时自动注入，变量值不会被记录或明文泄露。",
+            managed_note="这些默认变量",
         )
 
     return ft.Column(
         controls=[
-            section_header("EXECUTION"),
+            section_header("代码执行"),
             glass_card(
                 ft.Column(
                     controls=[
@@ -90,7 +90,7 @@ def build_execution_section(page: ft.Page, state, services) -> ft.Column:
                                 ft.Column(
                                     controls=[
                                         ft.Text(
-                                            "Default Timeout",
+                                            "默认超时时间",
                                             size=tokens.FONT_MD,
                                             weight=ft.FontWeight.W_500,
                                         ),
@@ -130,12 +130,12 @@ def build_execution_section(page: ft.Page, state, services) -> ft.Column:
                                 ft.Column(
                                     controls=[
                                         ft.Text(
-                                            "Log Export Format",
+                                            "日志导出格式",
                                             size=tokens.FONT_MD,
                                             weight=ft.FontWeight.W_500,
                                         ),
                                         tip_text(
-                                            "Default format when exporting session logs"
+                                            "导出会话日志时使用的默认格式"
                                         ),
                                     ],
                                     spacing=tokens.SPACE_XXS,
@@ -175,7 +175,7 @@ def build_execution_section(page: ft.Page, state, services) -> ft.Column:
                                 ft.Column(
                                     controls=[
                                         ft.Text(
-                                            "Default Environment",
+                                            "默认环境变量",
                                             size=tokens.FONT_MD,
                                             weight=ft.FontWeight.W_500,
                                         ),
@@ -185,7 +185,7 @@ def build_execution_section(page: ft.Page, state, services) -> ft.Column:
                                     expand=True,
                                 ),
                                 ft.FilledButton(
-                                    "Manage",
+                                    "管理",
                                     on_click=_open_env_dialog,
                                 ),
                             ],

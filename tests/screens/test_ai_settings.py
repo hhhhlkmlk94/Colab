@@ -469,9 +469,9 @@ def test_wallet_shows_balance_and_cost_rules():
     dialog = page.dialogs[-1]
     texts = _flatten_texts(dialog)
     assert any(t == "42" for t in texts), texts  # balance is the trailing value
-    assert any("of 50 daily · resets 00:00 UTC" in t for t in texts), texts
-    assert any("Assistant model step" in t for t in texts), texts
-    assert any("Each reply and tool call" in t for t in texts), texts
+    assert any("每日上限 50" in t for t in texts), texts
+    assert any("智能助手模型步数" in t for t in texts), texts
+    assert any("每次回复与工具调用" in t for t in texts), texts
     assert any("00:00 UTC" in t for t in texts), texts
 
 
@@ -481,61 +481,7 @@ def test_wallet_offers_premium_when_not_premium():
     page, state, services, _ = _stubs()
     show_wallet_dialog(page, state, services)
     texts = _flatten_texts(page.dialogs[-1])
-    assert any("500 credits a day" in t for t in texts), texts
-
-
-def test_wallet_hides_ad_topup_on_desktop():
-    """flet-ads raises on desktop, so the ad button must be gated off."""
-    from components.wallet_dialog import show_wallet_dialog
-
-    page, state, services, _ = _stubs()
-    services = NS(
-        credits=services.credits,
-        storage=None,
-        ad_service=NS(_is_mobile=False),
-        premium=services.premium,
-    )
-    show_wallet_dialog(page, state, services)
-    texts = _flatten_texts(page.dialogs[-1])
-    assert not any("Watch Ad" in t for t in texts), texts
-
-
-def test_wallet_shows_ad_topup_on_mobile():
-    from components.wallet_dialog import show_wallet_dialog
-
-    page, state, services, _ = _stubs()
-    # Add ad_cooldown_end to state for the wallet dialog
-    state.ad_cooldown_end = 0.0
-
-    # Create a proper ad_service stub with _is_mobile method
-    class _AdServiceStub:
-        def _is_mobile(self):
-            return True
-
-    services = NS(
-        credits=services.credits,
-        storage=None,
-        ad_service=_AdServiceStub(),
-        premium=services.premium,
-    )
-    show_wallet_dialog(page, state, services)
-    texts = _flatten_texts(page.dialogs[-1])
-    assert any("Watch Ad (+2 Credits)" in t for t in texts), texts
-
-
-def test_premium_user_sees_no_ad_topup():
-    from components.wallet_dialog import show_wallet_dialog
-
-    page, state, services, _ = _stubs(is_premium=True)
-    services = NS(
-        credits=services.credits,
-        storage=None,
-        ad_service=NS(_is_mobile=True),
-        premium=services.premium,
-    )
-    show_wallet_dialog(page, state, services)
-    texts = _flatten_texts(page.dialogs[-1])
-    assert not any("Watch Ad" in t for t in texts), texts
+    assert any("每日 500 额度" in t for t in texts), texts
 
 
 # ── constants & state ──────────────────────────────────────────────────────

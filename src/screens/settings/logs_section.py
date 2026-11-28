@@ -26,9 +26,9 @@ def build_logs_dialog(page: ft.Page) -> ft.AlertDialog:
                 with open(log_file, "r", encoding="utf-8", errors="ignore") as f:
                     log_text = "".join(f.readlines()[-200:])
             except Exception:
-                log_text = "Could not read log file."
+                log_text = "无法读取日志文件。"
         else:
-            log_text = "No activity logs recorded yet."
+            log_text = "暂无活动日志记录。"
 
     log_control = ft.Text(
         value=log_text,
@@ -43,7 +43,7 @@ def build_logs_dialog(page: ft.Page) -> ft.AlertDialog:
             await ft.Clipboard().set(log_control.value)
             from core.notifications import show_notification
 
-            show_notification(page, "Logs copied to clipboard")
+            show_notification(page, "日志已复制到剪贴板")
         except Exception:
             logger.exception("Suppressed exception")
 
@@ -57,7 +57,7 @@ def build_logs_dialog(page: ft.Page) -> ft.AlertDialog:
                     color=ft.Colors.PRIMARY,
                 ),
                 ft.Text(
-                    "Activity Terminal",
+                    "实时活动日志",
                     size=tokens.FONT_LG,
                     weight=ft.FontWeight.BOLD,
                 ),
@@ -68,7 +68,7 @@ def build_logs_dialog(page: ft.Page) -> ft.AlertDialog:
             content=ft.Column(
                 controls=[
                     ft.Text(
-                        "Real-time log of sessions, websocket activity, and connection events.",
+                        "实时记录会话状态、WebSocket 活动与连接事件。",
                         size=tokens.FONT_XS,
                         color=ft.Colors.ON_SURFACE_VARIANT,
                     ),
@@ -98,10 +98,10 @@ def build_logs_dialog(page: ft.Page) -> ft.AlertDialog:
         actions=[
             ft.IconButton(
                 icon=ft.Icons.COPY_ROUNDED,
-                tooltip="Copy logs",
+                tooltip="复制日志",
                 on_click=lambda e: page.run_task(_copy, e),
             ),
-            ft.TextButton("Close", on_click=lambda e: page.pop_dialog()),
+            ft.TextButton("关闭", on_click=lambda e: page.pop_dialog()),
         ],
         actions_alignment=ft.MainAxisAlignment.END,
     )
@@ -110,23 +110,23 @@ def build_logs_dialog(page: ft.Page) -> ft.AlertDialog:
 def build_logs_section(page: ft.Page, state, services) -> ft.Column:
     return ft.Column(
         controls=[
-            section_header("TROUBLESHOOTING & LOGS"),
+            section_header("故障排查与日志"),
             glass_card(
                 ft.Column(
                     controls=[
                         ft.Text(
-                            "Live Activity Terminal",
+                            "实时活动日志终端",
                             size=tokens.FONT_MD,
                             weight=ft.FontWeight.W_500,
                         ),
                         ft.Text(
-                            "View real-time connection activity, session logs, and diagnostic errors.",
+                            "查看实时连接状态、会话日志与诊断报错信息。",
                             size=tokens.FONT_XS,
                             color=ft.Colors.ON_SURFACE_VARIANT,
                         ),
                         ft.Container(height=tokens.SPACE_XS),
                         ft.FilledButton(
-                            "Open Terminal",
+                            "打开日志终端",
                             icon=ft.Icons.TERMINAL_ROUNDED,
                             on_click=lambda e: page.show_dialog(
                                 build_logs_dialog(page)

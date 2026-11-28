@@ -17,7 +17,6 @@ class Services:
 
     colab: object = None
     storage: object = None
-    ad_service: object = None
     page: object = None  # ft.Page ref for services that need it directly
     credits: object = None  # assistant credit metering (CreditService)
     premium: object = None  # entitlement reconciliation (PremiumService)

@@ -29,7 +29,6 @@ from collections.abc import Callable
 import flet as ft
 from flet_terminal import BUILTIN_THEMES, MobileTerminal
 
-from components.banner_ad import pooled_banner_ad
 from components.shortcuts_help import open_shortcuts_help
 from core import tokens
 from core.state import state as app_state
@@ -137,7 +136,7 @@ class TerminalPanelState:
         self.terminals: list = []
         self.active_id = 1
         self.next_id = 1
-        self.status = "Ready"
+        self.status = "就绪"
         self.status_ok = False
         self.connecting = False
         # Active terminal settings (drive the FAB menu; session/session_sync
@@ -178,7 +177,7 @@ def _make_entry_handlers(
             and not existing.alive
         ):
             if ps.active_id == entry.id:
-                ps.status = f"Reconnecting Terminal {entry.id}…"
+                ps.status = f"正在重连终端 {entry.id}…"
                 ps.status_ok = False
                 ps.connecting = True
             ok = await existing.reconnect()
@@ -190,14 +189,14 @@ def _make_entry_handlers(
 
         session_info = await _get_terminal_session(colab_service, session_name)
         if not session_info:
-            ps.status = "Session not found."
+            ps.status = "未找到会话。"
             ps.status_ok = False
             if snack:
-                snack("Session not found in store.")
+                snack("本地未找到该会话记录。")
             return
 
         if ps.active_id == entry.id:
-            ps.status = f"Connecting Terminal {entry.id}…"
+            ps.status = f"正在连接终端 {entry.id}…"
             ps.status_ok = False
             ps.connecting = True
         try:
@@ -262,11 +261,11 @@ def _make_entry_handlers(
                     )
             logger_.exception("Terminal %s init failed", entry.id)
             if ps.active_id == entry.id:
-                ps.status = f"Error: {ex}"
+                ps.status = f"错误: {ex}"
                 ps.status_ok = False
                 ps.connecting = False
             if snack:
-                snack(f"Terminal {entry.id} error: {ex}")
+                snack(f"终端 {entry.id} 错误: {ex}")
 
     def _on_stdout(text: str):
         # Mirror into the ring buffer first — this is what survives widget
@@ -448,7 +447,7 @@ def TerminalPanel(
             entry, ps, page, colab_service, session_name, snack
         )
         ps.terminals.append(entry)
-        ps.status = f"Opening Terminal {new_id}…"
+        ps.status = f"正在打开终端 {new_id}…"
         ps.status_ok = False
         ps.connecting = True
         page.run_task(entry._handlers["connect"])
@@ -463,11 +462,6 @@ def TerminalPanel(
                 entry.client.close()
             except Exception:
                 logger.exception("Terminal client close failed")
-        # Interstitial at the natural break (proot's close_session rule): the
-        # shell closed, then the ad — the 60s global gap throttles repeats.
-        ad_service = getattr(services_ctx, "ad_service", None)
-        if ad_service is not None:
-            page.run_task(ad_service.show_interstitial)
         if not ps.terminals:
             _create_terminal()
             return
@@ -510,22 +504,22 @@ def TerminalPanel(
         if entry is None:
             return
         if entry.client is None:
-            ps.status = f"Connecting Terminal {entry.id}…"
+            ps.status = f"正在连接终端 {entry.id}…"
             ps.connecting = True
             await entry._handlers["connect"]()
             return
         if entry.client.alive:
             if snack:
-                snack(f"Terminal {entry.id} is already connected.")
+                snack(f"终端 {entry.id} 已处于连接状态。")
             return
-        ps.status = f"Reconnecting Terminal {entry.id}…"
+        ps.status = f"正在重连终端 {entry.id}…"
         ps.connecting = True
         try:
             await entry.client.reconnect()
         except Exception as ex:
             logger.exception("Manual reconnect failed for terminal %s", entry.id)
             if snack:
-                snack(f"Reconnect failed: {ex}", is_error=True)
+                snack(f"重连失败: {ex}", is_error=True)
 
     def _cycle_theme():
         names = list(BUILTIN_THEMES.keys())
@@ -659,7 +653,7 @@ def TerminalPanel(
         text = await entry.mt.get_selection_async()
         if not text:
             if snack:
-                snack("Nothing selected — long-press or drag to select text.")
+                snack("未选中文本，请长按或拖动以选择文本。")
             return
         try:
             # One shared Clipboard service: constructing ft.Clipboard() per
@@ -667,10 +661,10 @@ def TerminalPanel(
             await _clipboard().set(text)
             entry.mt.clear_selection()
             if snack:
-                snack("📋 Copied to clipboard")
+                snack("📋 已复制到剪贴板")
         except Exception as ex:
             if snack:
-                snack(f"Copy failed: {ex}", is_error=True)
+                snack(f"复制失败: {ex}", is_error=True)
 
     def _clipboard() -> ft.Clipboard:
         """The single shared Clipboard instance (one construction site)."""
@@ -701,7 +695,7 @@ def TerminalPanel(
         entry = _active_entry()
         if entry is None or not entry.scrollback:
             if snack:
-                snack("Nothing in the terminal yet.")
+                snack("终端中暂无输出内容。")
             return
         raw = b"".join(entry.scrollback)
         text = _ANSI_RE.sub("", raw.decode("utf-8", "replace"))
@@ -711,12 +705,12 @@ def TerminalPanel(
         def _copy(_e) -> None:
             page.run_task(_clipboard().set, text)
             if snack:
-                snack(f"📋 Full output copied ({len(text):,} chars)")
+                snack(f"📋 已复制全部输出 ({len(text):,} 字符)")
 
         page.show_dialog(
             ft.AlertDialog(
                 title=ft.Text(
-                    f"Full output — terminal {entry.id}",
+                    f"全部输出 · 终端 {entry.id}",
                     size=tokens.FONT_MD,
                     weight=ft.FontWeight.W_700,
                 ),
@@ -732,11 +726,11 @@ def TerminalPanel(
                 ),
                 actions=[
                     ft.FilledButton(
-                        f"Copy all ({len(text):,} chars)",
+                        f"复制全部 ({len(text):,} 字符)",
                         icon=ft.Icons.COPY_ALL_ROUNDED,
                         on_click=_copy,
                     ),
-                    ft.TextButton("Close", on_click=lambda _e: page.pop_dialog()),
+                    ft.TextButton("关闭", on_click=lambda _e: page.pop_dialog()),
                 ],
                 actions_alignment=ft.MainAxisAlignment.END,
             )
@@ -813,7 +807,7 @@ def TerminalPanel(
 
         text = _read_scrollback(80).strip()
         if not text:
-            _ai_snack("Nothing in the terminal to explain yet.")
+            _ai_snack("终端中暂无可解释的内容。")
             return
 
         # The snapshot every follow-up is asked against. Re-reading the
@@ -866,8 +860,8 @@ def TerminalPanel(
                 content=ft.Row(
                     [
                         ft.ProgressRing(width=20, height=20, stroke_width=2.5),
-                        ft.Text("Assistant is working…", size=tokens.FONT_SM),
-                        ft.TextButton("Cancel", on_click=_cancel),
+                        ft.Text("助手处理中…", size=tokens.FONT_SM),
+                        ft.TextButton("取消", on_click=_cancel),
                     ],
                     spacing=tokens.SPACE_SM,
                     tight=True,
@@ -879,25 +873,25 @@ def TerminalPanel(
             answer = await _ask(None)
         except asyncio.CancelledError:
             page.pop_dialog()
-            _ai_snack("Cancelled.")
+            _ai_snack("已取消。")
             return
         except ai_quick.OutOfCredits:
             page.pop_dialog()
-            _ai_snack("Out of assistant credits — top up in Assistant settings.")
+            _ai_snack("助手额度已用完，请在助手设置中查看。")
             return
         except ai_quick.CellAIDisabled:
             page.pop_dialog()
-            _ai_snack("Assistant credits are unavailable in this build.")
+            _ai_snack("当前版本不支持助手额度。")
             return
         except Exception as ex:
             page.pop_dialog()
             logger.warning("Terminal explain failed: %s", ex)
-            _ai_snack("The Assistant could not answer just now.")
+            _ai_snack("智能助手暂时无法回答。")
             return
         page.pop_dialog()
 
         if not answer.strip():
-            _ai_snack("The Assistant returned nothing usable.")
+            _ai_snack("智能助手未返回有效内容。")
             return
 
         # ── the live thread this dialog owns from here on ──────────────────
@@ -964,7 +958,7 @@ def TerminalPanel(
                                     color=ft.Colors.ON_SURFACE_VARIANT,
                                 ),
                                 ft.Text(
-                                    "Terminal output explained",
+                                    "终端输出解析",
                                     size=tokens.FONT_XS,
                                     color=ft.Colors.ON_SURFACE_VARIANT,
                                 ),
@@ -1054,7 +1048,7 @@ def TerminalPanel(
                 flags["busy"] = False
                 followup_field.value = question
                 _set_working(False)
-                _ai_snack("Cancelled.")
+                _ai_snack("已取消。")
                 return
             except ai_quick.OutOfCredits:
                 flags["busy"] = False
@@ -1062,26 +1056,26 @@ def TerminalPanel(
                 # eat what the owner typed.
                 followup_field.value = question
                 _set_working(False)
-                _ai_snack("Out of assistant credits — top up in Assistant settings.")
+                _ai_snack("助手额度已用完，请在助手设置中查看。")
                 return
             except ai_quick.CellAIDisabled:
                 flags["busy"] = False
                 followup_field.value = question
                 _set_working(False)
-                _ai_snack("Assistant credits are unavailable in this build.")
+                _ai_snack("当前版本不支持助手额度。")
                 return
             except Exception as ex:
                 flags["busy"] = False
                 followup_field.value = question
                 _set_working(False)
                 logger.warning("Terminal follow-up failed: %s", ex)
-                _ai_snack("The Assistant could not answer just now.")
+                _ai_snack("智能助手暂时无法回答。")
                 return
 
             flags["busy"] = False
             _set_working(False)
             if not reply.strip():
-                _ai_snack("The Assistant returned nothing usable.")
+                _ai_snack("智能助手未返回有效内容。")
                 return
             history.append({"question": question, "answer": reply})
             _repaint()
@@ -1108,11 +1102,10 @@ def TerminalPanel(
 
             session = open_assistant(page, app_state, services_ctx)
             if session.adopt_transcript(exchanges):
-                _ai_snack("Continued in chat")
+                _ai_snack("已在对话中继续")
                 return
             _ai_snack(
-                "The Assistant is answering right now — the thread will be "
-                "waiting when it finishes."
+                "助手正在回复中，完成后可继续查看。"
             )
 
         transcript = ft.Column(
@@ -1125,15 +1118,15 @@ def TerminalPanel(
         working_row = ft.Row(
             [
                 ft.ProgressRing(width=16, height=16, stroke_width=2.5),
-                ft.Text("Assistant is working…", size=tokens.FONT_SM),
-                ft.TextButton("Cancel", on_click=_cancel_followup),
+                ft.Text("助手处理中…", size=tokens.FONT_SM),
+                ft.TextButton("取消", on_click=_cancel_followup),
             ],
             spacing=tokens.SPACE_SM,
             tight=True,
             visible=False,
         )
         followup_field = ft.TextField(
-            hint_text="Ask a follow-up…",
+            hint_text="继续追问…",
             border_radius=tokens.RADIUS_MD,
             dense=True,
             text_size=tokens.FONT_SM,
@@ -1145,7 +1138,7 @@ def TerminalPanel(
             [
                 followup_field,
                 ft.FilledButton(
-                    "Ask",
+                    "提问",
                     icon=ft.Icons.SEND_ROUNDED,
                     on_click=lambda e: page.run_task(_ask_followup),
                 ),
@@ -1161,7 +1154,7 @@ def TerminalPanel(
                     # Contained: a long heading must wrap inside the
                     # dialog, not overflow it.
                     ft.Text(
-                        "What the terminal is telling you",
+                        "终端输出解读",
                         size=tokens.FONT_MD,
                         weight=ft.FontWeight.W_700,
                         expand=True,
@@ -1180,11 +1173,11 @@ def TerminalPanel(
             ),
             actions=[
                 ft.FilledTonalButton(
-                    "Continue in chat",
+                    "在对话中继续",
                     icon=ft.Icons.FORUM_ROUNDED,
                     on_click=lambda e: _continue_in_chat(),
                 ),
-                ft.TextButton("Close", on_click=lambda e: _close_dialog()),
+                ft.TextButton("关闭", on_click=lambda e: _close_dialog()),
             ],
             actions_alignment=ft.MainAxisAlignment.END,
         )
@@ -1271,7 +1264,7 @@ def TerminalPanel(
                             else ft.Colors.ON_SURFACE_VARIANT,
                         ),
                         ft.Text(
-                            f"Term {t.id}",
+                            f"终端 {t.id}",
                             size=tokens.FONT_XS,
                             color=ft.Colors.PRIMARY
                             if is_active
@@ -1307,7 +1300,7 @@ def TerminalPanel(
         ft.IconButton(
             icon=ft.Icons.ADD_ROUNDED,
             icon_size=tokens.ICON_SM,
-            tooltip="New Terminal",
+            tooltip="新建终端",
             style=_compact_btn_style(),
             on_click=lambda e: (_create_terminal(), _refocus_terminal()),
         )
@@ -1319,28 +1312,28 @@ def TerminalPanel(
     reconnect_btn = ft.IconButton(
         icon=ft.Icons.SYNC_ROUNDED,
         icon_size=tokens.ICON_SM,
-        tooltip="Reconnect Terminal",
+        tooltip="重连终端",
         style=_compact_btn_style(),
         on_click=lambda e: (page.run_task(_reconnect_active), _refocus_terminal()),
     )
     theme_btn = ft.IconButton(
         icon=ft.Icons.PALETTE_ROUNDED,
         icon_size=tokens.ICON_SM,
-        tooltip="Cycle Terminal Theme",
+        tooltip="切换终端主题",
         style=_compact_btn_style(),
         on_click=lambda e: (_cycle_theme(), _refocus_terminal()),
     )
     zoom_out_btn = ft.IconButton(
         icon=ft.Icons.ZOOM_OUT,
         icon_size=tokens.ICON_SM,
-        tooltip="Zoom Out",
+        tooltip="缩小字体",
         style=_compact_btn_style(),
         on_click=lambda e: (_zoom_out(), _refocus_terminal()),
     )
     zoom_in_btn = ft.IconButton(
         icon=ft.Icons.ZOOM_IN,
         icon_size=tokens.ICON_SM,
-        tooltip="Zoom In",
+        tooltip="放大字体",
         style=_compact_btn_style(),
         on_click=lambda e: (_zoom_in(), _refocus_terminal()),
     )
@@ -1390,10 +1383,6 @@ def TerminalPanel(
     return ft.Column(
         controls=[
             status_bar,
-            # Sticky banner directly under the status bar (the proot-distro
-            # pattern): fresh control each render, never mutated while
-            # mounted — mobile-only, 0x0 for premium/desktop.
-            pooled_banner_ad("terminal-1", page),
             switcher_box,
             ft.Stack(controls=stack_children, expand=True),
         ],

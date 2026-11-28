@@ -21,7 +21,6 @@ import flet as ft
 # kernel is shared with the user's own tabs).
 _ASSISTANT_TAB_NAME = "Assistant"
 
-from components.banner_ad import pooled_banner_ad
 from components.env_dialog import show_env_override_dialog
 from components.notebook_cell import CellData, NotebookCell
 from components.notebook_toolbar import build_notebook_toolbar
@@ -636,8 +635,8 @@ def NotebookView(
                 content=ft.Row(
                     [
                         ft.ProgressRing(width=20, height=20, stroke_width=2.5),
-                        ft.Text("Assistant is working…", size=tokens.FONT_SM),
-                        ft.TextButton("Cancel", on_click=_cancel),
+                        ft.Text("助手处理中…", size=tokens.FONT_SM),
+                        ft.TextButton("取消", on_click=_cancel),
                     ],
                     spacing=tokens.SPACE_SM,
                     tight=True,
@@ -661,20 +660,20 @@ def NotebookView(
                 page.pop_dialog()
             except Exception:
                 pass
-            _ai_notice("Cancelled.")
+            _ai_notice("已取消。")
             return
         except cell_ai.OutOfCredits:
             page.pop_dialog()
-            _ai_notice("Out of assistant credits — top up in Assistant settings.")
+            _ai_notice("助手额度已用完，请在助手设置中查看。")
             return
         except cell_ai.CellAIDisabled:
             page.pop_dialog()
-            _ai_notice("Assistant credits are unavailable in this build.")
+            _ai_notice("当前版本不支持助手额度。")
             return
         except Exception as ex:
             page.pop_dialog()
             logger.warning("In-cell AI %s failed: %s", action, ex)
-            _ai_notice("The Assistant could not answer just now.")
+            _ai_notice("智能助手暂时无法回答。")
             return
         page.pop_dialog()
 
@@ -683,7 +682,7 @@ def NotebookView(
         # "nothing usable". Fix keeps its strict code-cell behavior.
         soft = action == "suggest"
         if not _insert_ai_answer(cell_id, text, kind, soft_fallback=soft):
-            _ai_notice("The Assistant returned nothing usable.")
+            _ai_notice("智能助手未返回有效内容。")
 
     def _ai_notice(message: str):
         from core.notifications import show_notification
@@ -924,18 +923,17 @@ def NotebookView(
 
         page.show_dialog(
             ft.AlertDialog(
-                title=ft.Text("Create a file"),
+                title=ft.Text("新建文件"),
                 content=ft.Column(
                     controls=[
                         ft.Text(
-                            "Creates a local draft. Use Save to Colab to write it "
-                            "to /content.",
+                            "将先创建本地草稿，点击「保存到 Colab」即可写入 /content。",
                             size=tokens.FONT_SM,
                             color=ft.Colors.ON_SURFACE_VARIANT,
                         ),
                         ft.TextField(
                             ref=name_ref,
-                            label="File name",
+                            label="文件名",
                             hint_text="analysis",
                             autofocus=True,
                             on_submit=lambda ev: _commit(),
@@ -944,7 +942,7 @@ def NotebookView(
                             controls=[
                                 ft.TextField(
                                     ref=extension_ref,
-                                    label="Extension",
+                                    label="扩展名",
                                     value=".py",
                                     hint_text=".py",
                                     on_submit=lambda ev: _commit(),
@@ -955,7 +953,7 @@ def NotebookView(
                             vertical_alignment=ft.CrossAxisAlignment.CENTER,
                         ),
                         ft.Text(
-                            "Colab destination: /content",
+                            "Colab 保存路径: /content",
                             size=tokens.FONT_XS,
                             color=ft.Colors.ON_SURFACE_VARIANT,
                         ),
@@ -964,8 +962,8 @@ def NotebookView(
                     tight=True,
                 ),
                 actions=[
-                    ft.TextButton("Cancel", on_click=lambda ev: page.pop_dialog()),
-                    ft.FilledButton("Create", on_click=lambda ev: _commit()),
+                    ft.TextButton("取消", on_click=lambda ev: page.pop_dialog()),
+                    ft.FilledButton("创建", on_click=lambda ev: _commit()),
                 ],
                 actions_alignment=ft.MainAxisAlignment.END,
             )
@@ -997,10 +995,10 @@ def NotebookView(
         if path:
             try:
                 Path(path).write_text(tab.get("script") or "", encoding="utf-8")
-                controller.show_snack(f"✅ Saved {filename}")
+                controller.show_snack(f"✅ 已保存 {filename}")
             except Exception as ex:
                 logger.exception("Script export failed")
-                controller.show_snack(f"❌ Export failed: {ex}", is_error=True)
+                controller.show_snack(f"❌ 导出失败: {ex}", is_error=True)
 
     async def _import_script(e=None):
         """Load a local Python file into the active script tab, text as-is."""
@@ -1017,10 +1015,10 @@ def NotebookView(
                 return
             raw = Path(files[0].path).read_text(encoding="utf-8")
             _on_script_change(raw)
-            controller.show_snack(f"✅ Loaded {files[0].name}")
+            controller.show_snack(f"✅ 已加载 {files[0].name}")
         except Exception as ex:
             logger.exception("Script import failed")
-            controller.show_snack(f"❌ Import failed: {ex}", is_error=True)
+            controller.show_snack(f"❌ 导入失败: {ex}", is_error=True)
 
     def _close_tab(tab_id: str):
         tabs = [t for t in tabs_ref.current or [] if t["id"] != tab_id]
@@ -1068,7 +1066,7 @@ def NotebookView(
 
         page.show_dialog(
             ft.AlertDialog(
-                title=ft.Text("Rename notebook"),
+                title=ft.Text("重命名笔记本"),
                 content=ft.TextField(
                     ref=field_ref,
                     value=target["name"],
@@ -1076,8 +1074,8 @@ def NotebookView(
                     on_submit=lambda ev: _commit(),
                 ),
                 actions=[
-                    ft.TextButton("Cancel", on_click=lambda ev: page.pop_dialog()),
-                    ft.FilledButton("Rename", on_click=lambda ev: _commit()),
+                    ft.TextButton("取消", on_click=lambda ev: page.pop_dialog()),
+                    ft.FilledButton("重命名", on_click=lambda ev: _commit()),
                 ],
                 actions_alignment=ft.MainAxisAlignment.END,
             )
@@ -1124,10 +1122,10 @@ def NotebookView(
 
                 body = json.dumps(cells_to_ipynb(c_list), ensure_ascii=False, indent=2)
             Path(path).write_text(body, encoding="utf-8")
-            controller.show_snack(f"✅ Exported as {fmt}")
+            controller.show_snack(f"✅ 已导出为 {fmt}")
         except Exception as ex:
             logger.exception("Export failed")
-            controller.show_snack(f"❌ Export failed: {ex}", is_error=True)
+            controller.show_snack(f"❌ 导出失败: {ex}", is_error=True)
 
     async def _export_as(fmt: str):
         tab = _get_tab()
@@ -1174,36 +1172,31 @@ def NotebookView(
 
         page.show_dialog(
             ft.AlertDialog(
-                title=ft.Text("Export notebook"),
+                title=ft.Text("导出笔记本"),
                 content=ft.Column(
                     controls=[
                         ft.ListTile(
                             leading=ft.Icon(ft.Icons.DESCRIPTION_OUTLINED),
-                            title=ft.Text("Jupyter notebook (.ipynb)"),
+                            title=ft.Text("Jupyter 笔记本 (.ipynb)"),
                             subtitle=ft.Text(
-                                "Cells, markdown, and outputs — opens in "
-                                "Colab or Jupyter."
+                                "包含单元格、Markdown 与输出，可在 Colab 或 Jupyter 中打开。"
                             ),
                             on_click=lambda ev: _pick("ipynb"),
                         ),
                         ft.ListTile(
                             leading=ft.Icon(ft.Icons.CODE_ROUNDED),
-                            title=ft.Text("Python script (.py)"),
+                            title=ft.Text("Python 脚本 (.py)"),
                             subtitle=ft.Text(
-                                "Code only, split into # %% cells — opens in "
-                                "any editor or IDE."
+                                "仅含代码，按 # %% 分块，可在任意编辑器中打开。"
                             ),
                             on_click=lambda ev: _pick("py"),
                         ),
-                        # Banner inside the export dialog — the owner asked
-                        # for a banner here. Pooled: one build, reused.
-                        pooled_banner_ad("notebook-export-1", page),
                     ],
                     spacing=tokens.SPACE_XS,
                     tight=True,
                 ),
                 actions=[
-                    ft.TextButton("Cancel", on_click=lambda ev: page.pop_dialog()),
+                    ft.TextButton("取消", on_click=lambda ev: page.pop_dialog()),
                 ],
                 actions_alignment=ft.MainAxisAlignment.END,
             )
@@ -1241,11 +1234,11 @@ def NotebookView(
                     tab = _publish(tab, [CellData.from_dict(c) for c in imported])
                     _save(tab)
                     controller.show_snack(
-                        f"✅ Imported {len(imported)} cell{'s' if len(imported) != 1 else ''} from {files[0].name}"
+                        f"✅ 已从 {files[0].name} 导入 {len(imported)} 个单元格"
                     )
         except Exception as ex:
             logger.exception("Import notebook failed")
-            controller.show_snack(f"❌ Import failed: {ex}", is_error=True)
+            controller.show_snack(f"❌ 导入失败: {ex}", is_error=True)
 
     # Expose notebook actions to the SessionScreen FAB overflow menu.
     if register_actions:
@@ -1386,12 +1379,12 @@ def NotebookView(
 
     # ── Restart / Stop confirm dialogs ────────────────────────────────────────
     async def _do_restart():
-        controller.show_snack("Restarting kernel...")
+        controller.show_snack("正在重启内核...")
         try:
             await services.colab.restart_kernel(
                 session_name, auth_method=state.auth_method
             )
-            controller.show_snack("✅ Kernel restarted")
+            controller.show_snack("✅ 内核已重启")
         except Exception as ex:
             controller.show_snack(f"❌ {ex}", is_error=True)
 
@@ -1405,24 +1398,24 @@ def NotebookView(
 
         page.show_dialog(
             ft.AlertDialog(
-                title=ft.Text("Restart Kernel?"),
+                title=ft.Text("确认重启内核?"),
                 content=ft.Text(
-                    "This will restart the Python kernel. All variables will be lost."
+                    "重启 Python 内核后，所有内存变量将被清空。"
                 ),
                 actions=[
-                    ft.TextButton("Cancel", on_click=_close),
-                    ft.FilledButton("Restart", on_click=_confirm),
+                    ft.TextButton("取消", on_click=_close),
+                    ft.FilledButton("重启", on_click=_confirm),
                 ],
             )
         )
 
     async def _do_stop():
-        controller.show_snack("Stopping session...")
+        controller.show_snack("正在停止会话...")
         try:
             await services.colab.stop_session(
                 session_name, auth_method=state.auth_method
             )
-            controller.show_snack("✅ Session terminated")
+            controller.show_snack("✅ 会话已终止")
             try:
                 state.active_sessions = (
                     await services.colab.list_sessions(auth_method=state.auth_method)
@@ -1431,11 +1424,6 @@ def NotebookView(
             except Exception:
                 logger.exception("Suppressed exception")
             controller.close_session()
-            # Interstitial at the natural break (proot-distro's close/leave
-            # rule); the 60s global gap prevents back-to-back ads.
-            ad_service = getattr(services, "ad_service", None)
-            if ad_service is not None:
-                page.run_task(ad_service.show_interstitial)
         except Exception as ex:
             controller.show_snack(f"❌ {ex}", is_error=True)
 
@@ -1449,13 +1437,13 @@ def NotebookView(
 
         page.show_dialog(
             ft.AlertDialog(
-                title=ft.Text("Stop Session?"),
+                title=ft.Text("确认停止会话?"),
                 content=ft.Text(
-                    "This will terminate the session and release all resources."
+                    "停止会话将终止运行并释放所有云端资源。"
                 ),
                 actions=[
-                    ft.TextButton("Cancel", on_click=_close),
-                    ft.FilledButton("Stop", on_click=_confirm),
+                    ft.TextButton("取消", on_click=_close),
+                    ft.FilledButton("停止", on_click=_confirm),
                 ],
             )
         )
@@ -1467,7 +1455,7 @@ def NotebookView(
             services.colab,
             session_name,
             auth_method=state.auth_method,
-            ad_service=services.ad_service,
+            ad_service=None,
             state=state,
         ),
         on_mount_drive=lambda e: page.run_task(
@@ -1553,11 +1541,6 @@ def NotebookView(
                 ),
             )
         )
-        if (i + 1) % 2 == 0:
-            # Sherlock's results pattern: one pooled banner per ordinal, so
-            # re-renders never rebuild a live ad.
-            cell_controls.append(pooled_banner_ad(f"notebook-cell-{i}", page))
-
     # ── Notebook tab bar (mirrors the terminal panel's tab pattern) ─────────
     def _tab_button(tab):
         is_active = tab["id"] == active_tab_id
@@ -1605,7 +1588,7 @@ def NotebookView(
             bgcolor=ft.Colors.with_opacity(
                 0.12 if is_active else 0.04, ft.Colors.PRIMARY
             ),
-            tooltip="Tap to switch · long-press to rename",
+            tooltip="点击切换 · 长按重命名",
             on_click=lambda e, tid=tab["id"]: _switch_tab(tid),
             # Long-press reveals the rename dialog — the discoverable path is
             # the FAB's "Rename Notebook" entry.
@@ -1621,13 +1604,13 @@ def NotebookView(
             ft.IconButton(
                 icon=ft.Icons.ADD_ROUNDED,
                 icon_size=tokens.ICON_SM,
-                tooltip="New notebook",
+                tooltip="新建笔记本",
                 on_click=lambda e: _create_tab(),
             ),
             ft.IconButton(
                 icon=ft.Icons.INSERT_DRIVE_FILE_ROUNDED,
                 icon_size=tokens.ICON_SM,
-                tooltip="New Python script",
+                tooltip="新建 Python 脚本",
                 on_click=lambda e: _show_new_script_dialog(),
             ),
         ],
@@ -1706,7 +1689,6 @@ def NotebookView(
                 ),
             ),
             _document_container(),
-            *([pooled_banner_ad("notebook-bottom-1", page)] if show_bottom_banner else []),
             ft.Container(height=tokens.SPACE_XXXL * 3),
             focus_sink,
         ],

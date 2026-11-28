@@ -41,7 +41,7 @@ def _tier_chip(tier: str) -> ft.Container:
         "low": ft.Colors.OUTLINE,
         "minimal": ft.Colors.OUTLINE,
     }
-    label = {"high": "High", "medium": "Medium", "low": "Low", "minimal": "Minimal"}
+    label = {"high": "高", "medium": "中", "low": "低", "minimal": "极简"}
     colour = palette.get(tier, ft.Colors.OUTLINE)
     return ft.Container(
         content=ft.Text(
@@ -123,10 +123,10 @@ def show_model_picker(page: ft.Page, state, services) -> None:
         height=320,
     )
     dialog = ft.AlertDialog(
-        title=ft.Text("Assistant model"),
+        title=ft.Text("助手模型"),
         content=ft.Container(content=body, width=380, height=380),
         actions=[
-            ft.TextButton("Close", on_click=lambda ev: page.pop_dialog()),
+            ft.TextButton("关闭", on_click=lambda ev: page.pop_dialog()),
         ],
     )
 
@@ -145,9 +145,7 @@ def show_model_picker(page: ft.Page, state, services) -> None:
             body.controls.extend(
                 [
                     tip_text(
-                        "No high or medium tier models are active on the "
-                        "router. Start it and try again — its catalog decides "
-                        "what is offered here."
+                        "路由上暂无可用的中高档模型。请先启动路由后再试。"
                     ),
                 ]
             )
@@ -181,7 +179,7 @@ def model_label(state) -> str:
     if chosen:
         return chosen
     serving = model_catalog.serving_model()
-    return serving or "Selecting the fastest model…"
+    return serving or "正在选择最快的模型…"
 
 
 def model_subtitle(state) -> str:
@@ -196,6 +194,6 @@ def model_subtitle(state) -> str:
     if not chosen:
         serving = model_catalog.serving_model()
         if serving:
-            return f"Fastest available: {serving}"
-        return "The fastest model is selected once the gateway reports one"
-    return "Not offered by the router right now"
+            return f"当前最快: {serving}"
+        return "网关返回列表后将自动选择最快模型"
+    return "当前路由未提供此模型"

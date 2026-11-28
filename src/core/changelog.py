@@ -4,14 +4,9 @@ current APP_VERSION in sync when bumping (guarded by tests)."""
 
 CHANGELOG: dict[str, str] = {
     "2.2.1": (
-        "- The header credit pill and the compute chip update the moment the\n"
-        "  numbers change — an assistant credit reward lands instantly, and a\n"
-        "  Settings refresh propagates to the header\n"
-        "- About section rebuilt: contact, rate (Play Store on mobile, GitHub\n"
-        "  on desktop), more apps, live update line\n"
-        "- Python 3.14 toolchain across app and CI (flet ships 3.12–3.14;\n"
-        "  3.15 monitored until flet supports it)\n"
-        "- Update-feed and repo URLs point at the renamed repository"
+        "- 顶部额度胶囊与计算单元芯片支持实时同步刷新\n"
+        "- 升级 Python 3.14 运行环境\n"
+        "- 已去除应用内全部广告与个人信息推广页面，并完成界面简体中文本地化"
     ),
     "2.2.0": (
         "- Assistant: the app runs its own local model router — it attaches\n"

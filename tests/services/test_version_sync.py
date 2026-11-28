@@ -87,7 +87,6 @@ def test_workflow_defaults_in_sync():
 # next bump instead of silently drifting.
 FLET_PINS = {
     "flet": "1.1.0",
-    "flet-ads": "1.1.0",
     "flet-cli": "1.1.0",
     "flet-desktop": "1.1.0",
     "flet-notifications": "1.1.0",

@@ -148,9 +148,6 @@ class AppState:
     connectivity_status: str = "checking"
     auth_status: str = "unknown"
 
-    # ── Services ──────────────────────────────────────────────────────────────
-    ad_service = None
-
     def __init__(self):
         self.active_sessions = []
         self.active_session_name = ""
@@ -166,9 +163,6 @@ class AppState:
         self.onboarding_done = False
         self.app_ready = False
         self.is_online = True
-        self.ad_service = None
-        self.ad_cooldown_end: float = 0.0
-        self.last_interstitial_ts: float = 0.0  # central 60s gap guard
         self.notebook_cells = []
 
 

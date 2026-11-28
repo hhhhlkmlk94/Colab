@@ -27,11 +27,11 @@ def build_session_card(
     # Last execution subtitle
     subtitle = ""
     if is_unverified:
-        subtitle = "Colab has not confirmed this runtime. Local documents are kept."
+        subtitle = "Colab 尚未确认此运行时状态，本地文档已保留。"
     elif last_exec:
-        subtitle = f"Last: {last_exec.get('file', '')} at {last_exec.get('time', '')}"
+        subtitle = f"最近执行: {last_exec.get('file', '')} · {last_exec.get('time', '')}"
     elif status == "IDLE":
-        subtitle = "Ready for commands"
+        subtitle = "已就绪，可接收指令"
     status_indicator = status_dot(is_running)
     if is_unverified:
         status_indicator.bgcolor = AppColors.WARNING

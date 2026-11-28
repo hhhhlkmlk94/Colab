@@ -31,7 +31,7 @@ async def handle_upload_async(
 ):
     """FilePicker dialog to upload local files to the Colab filesystem."""
     picked_files = await page.file_picker.pick_files(
-        dialog_title="Select file to upload",
+        dialog_title="选择要上传的文件",
         allow_multiple=True,
         with_data=bool(getattr(page, "web", False)),
     )
@@ -62,7 +62,7 @@ async def handle_upload_async(
         else:
             _snack(
                 page,
-                "Could not read file — picker did not return content.",
+                "无法读取文件，选择器未返回内容。",
                 is_error=True,
             )
             continue
@@ -81,7 +81,7 @@ async def handle_upload_async(
                         size=tokens.ICON_MD,
                     ),
                     ft.Text(
-                        "Uploading file",
+                        "正在上传文件",
                         size=tokens.FONT_MD,
                         weight=ft.FontWeight.W_600,
                     ),
@@ -99,7 +99,7 @@ async def handle_upload_async(
                     ),
                     prog_bar,
                     ft.Text(
-                        f"Uploading to {current_path} · {size_str}",
+                        f"正在上传至 {current_path} · {size_str}",
                         size=tokens.FONT_XS,
                         color=ft.Colors.ON_SURFACE_VARIANT,
                     ),
@@ -119,7 +119,7 @@ async def handle_upload_async(
                 session_name=session_name,
                 auth_method=auth_method,
             )
-            _snack(page, f"✅ Uploaded to {remote_path}")
+            _snack(page, f"✅ 已上传至 {remote_path}")
         except Exception as ex:
             logger.error("Upload failed: %s", ex)
             _snack(page, f"❌ {ex}", is_error=True)
@@ -179,7 +179,7 @@ async def handle_download_async(
             else:
                 try:
                     local_path = await page.file_picker.save_file(
-                        dialog_title=f"Save {default_name}",
+                        dialog_title=f"保存 {default_name}",
                         file_name=default_name,
                     )
                 except ValueError, Exception:
@@ -203,12 +203,12 @@ async def handle_download_async(
                 bgcolor=ft.Colors.with_opacity(0.12, ft.Colors.PRIMARY),
             )
             status_text = ft.Text(
-                f"Downloading... ({size_str})",
+                f"正在下载... ({size_str})",
                 size=tokens.FONT_XS,
                 color=ft.Colors.ON_SURFACE_VARIANT,
             )
             dl_dialog = ft.AlertDialog(
-                title=ft.Text(f"Downloading {default_name}", size=tokens.FONT_SM),
+                title=ft.Text(f"正在下载 {default_name}", size=tokens.FONT_SM),
                 content=ft.Column(
                     [prog_bar, status_text],
                     spacing=tokens.SPACE_SM,
@@ -240,7 +240,7 @@ async def handle_download_async(
                         session_name=session_name,
                         auth_method=auth_method,
                     )
-                _snack(page, f"✅ Saved to {local_path}")
+                _snack(page, f"✅ 已保存至 {local_path}")
             except Exception as ex:
                 logger.error("Download failed: %s", ex)
                 _snack(page, f"❌ {ex}", is_error=True)
@@ -252,10 +252,7 @@ async def handle_download_async(
                     logger.exception("Suppressed exception")
         clear_selection_fn()
 
-    if ad_service:
-        await ad_service.show_rewarded_interstitial(on_close=_do_downloads)
-    else:
-        await _do_downloads()
+    await _do_downloads()
 
 
 async def do_delete_async(
@@ -284,11 +281,11 @@ async def do_delete_async(
     if failed:
         _snack(
             page,
-            f"❌ Some deletes failed:\n{chr(10).join(failed)}",
+            f"❌ 部分项目删除失败:\n{chr(10).join(failed)}",
             is_error=True,
         )
     else:
-        _snack(page, f"✅ Deleted {len(names)} item(s)")
+        _snack(page, f"✅ 已删除 {len(names)} 个项目")
 
     clear_selection_fn()
     await fetch_listing_fn(current_path)
@@ -316,7 +313,7 @@ async def do_new_folder_async(
             session_name=session_name,
             auth_method=auth_method,
         )
-        _snack(page, f"✅ Created folder: {folder_name}")
+        _snack(page, f"✅ 已创建文件夹: {folder_name}")
     except Exception as ex:
         logger.error("Create folder failed: %s", ex)
         _snack(page, f"❌ {ex}", is_error=True)

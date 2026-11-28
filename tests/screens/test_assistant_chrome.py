@@ -270,8 +270,8 @@ def test_the_empty_model_menu_explains_itself(tmp_path, monkeypatch):
     pill = _find(session.view, ft.PopupMenuButton)
     assert pill.items, "an empty catalog must still offer something"
     text = " ".join(_texts(pill))
-    assert "Discovering available models" in text, text
-    assert "Start router" in text, "the empty state must offer the action that helps"
+    assert "正在查找可用模型" in text, text
+    assert "启动路由" in text, "the empty state must offer the action that helps"
 
 
 # ── the FAB recipe ───────────────────────────────────────────────────────────
@@ -313,8 +313,8 @@ def test_the_fab_matches_the_ddgs_recipe():
 def test_the_fab_tooltip_toggles_between_open_and_minimized():
     """One button, two meanings: ask, or come back."""
     fab = _fab_source()
-    assert '"Back to Assistant"' in fab
-    assert '"Ask Assistant"' in fab
+    assert '"返回助手"' in fab
+    assert '"询问助手"' in fab
     # Relabelled in place rather than rebuilt.
     assert "existing.tooltip != wanted" in fab or "current.tooltip != wanted" in fab
 

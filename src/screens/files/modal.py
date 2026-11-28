@@ -61,7 +61,7 @@ def show_manage_files_modal(
             controls=[
                 ft.Icon(ft.Icons.FOLDER_ROUNDED, color=ft.Colors.PRIMARY),
                 ft.Text(
-                    "Manage Files",
+                    "文件管理",
                     weight=ft.FontWeight.W_600,
                     size=tokens.FONT_LG,
                 ),
@@ -100,7 +100,7 @@ def show_manage_files_modal(
                     action_row,
                     ft.Container(expand=True),
                     ft.TextButton(
-                        "Close",
+                        "关闭",
                         on_click=lambda _: page.pop_dialog(),
                     ),
                 ],
@@ -119,7 +119,7 @@ def show_manage_files_modal(
             controls=[
                 ft.IconButton(
                     ft.Icons.ARROW_UPWARD_ROUNDED,
-                    tooltip="Go up",
+                    tooltip="返回上级",
                     icon_size=tokens.ICON_SM,
                     icon_color=ft.Colors.ON_SURFACE_VARIANT
                     if up_target is None
@@ -146,7 +146,7 @@ def show_manage_files_modal(
             actions.append(
                 ft.Container(
                     content=ft.Text(
-                        f"{n_sel} sel" if has_sel else "Tap to select",
+                        f"已选 {n_sel} 项" if has_sel else "点击选择",
                         size=tokens.FONT_XS,
                         weight=ft.FontWeight.W_600,
                         color=ft.Colors.PRIMARY
@@ -165,7 +165,7 @@ def show_manage_files_modal(
                 [
                     ft.IconButton(
                         ft.Icons.DOWNLOAD_ROUNDED,
-                        tooltip="Download",
+                        tooltip="下载",
                         icon_size=tokens.ICON_SM,
                         icon_color=ft.Colors.ON_SURFACE_VARIANT
                         if not has_sel
@@ -189,7 +189,7 @@ def show_manage_files_modal(
                     ),
                     ft.IconButton(
                         ft.Icons.DELETE_ROUNDED,
-                        tooltip="Delete",
+                        tooltip="删除",
                         icon_size=tokens.ICON_SM,
                         icon_color=ft.Colors.ERROR
                         if has_sel
@@ -198,7 +198,7 @@ def show_manage_files_modal(
                     ),
                     ft.IconButton(
                         ft.Icons.CLOSE_ROUNDED,
-                        tooltip="Cancel selection",
+                        tooltip="取消选择",
                         icon_size=tokens.ICON_SM,
                         on_click=lambda _: _clear_selection(),
                     ),
@@ -209,13 +209,13 @@ def show_manage_files_modal(
                 [
                     ft.IconButton(
                         ft.Icons.CHECKLIST_ROUNDED,
-                        tooltip="Select items",
+                        tooltip="多选",
                         icon_size=tokens.ICON_SM,
                         on_click=lambda _: _enter_selection_mode(),
                     ),
                     ft.IconButton(
                         ft.Icons.UPLOAD_FILE_ROUNDED,
-                        tooltip="Upload files",
+                        tooltip="上传文件",
                         icon_size=tokens.ICON_SM,
                         on_click=lambda _: page.run_task(
                             handle_upload_async,
@@ -230,13 +230,13 @@ def show_manage_files_modal(
                     ),
                     ft.IconButton(
                         ft.Icons.CREATE_NEW_FOLDER_ROUNDED,
-                        tooltip="New folder",
+                        tooltip="新建文件夹",
                         icon_size=tokens.ICON_SM,
                         on_click=lambda _: _handle_new_folder(),
                     ),
                     ft.IconButton(
                         ft.Icons.REFRESH_ROUNDED,
-                        tooltip="Refresh",
+                        tooltip="刷新",
                         icon_size=tokens.ICON_SM,
                         on_click=lambda _: page.run_task(_fetch_listing, current_path),
                     ),
@@ -303,7 +303,7 @@ def show_manage_files_modal(
             selected_files.clear()
         except Exception as e:
             logger.error("ls failed: %s", e)
-            show_notification(page, f"Failed: {e}", is_error=True)
+            show_notification(page, f"操作失败: {e}", is_error=True)
         finally:
             is_loading = False
             _render()
@@ -366,15 +366,15 @@ def show_manage_files_modal(
         names_str = "\n".join(f"• {n}" for n in names)
 
         del_dlg = ft.AlertDialog(
-            title=ft.Text(f"Delete {len(names)} item(s)?"),
+            title=ft.Text(f"确认删除 {len(names)} 个项目?"),
             content=ft.Text(
-                f"This cannot be undone:\n{names_str}",
+                f"此操作不可撤销:\n{names_str}",
                 size=tokens.FONT_SM,
             ),
             actions=[
-                ft.TextButton("Cancel", on_click=lambda _: page.pop_dialog()),
+                ft.TextButton("取消", on_click=lambda _: page.pop_dialog()),
                 ft.FilledButton(
-                    "Delete",
+                    "删除",
                     style=ft.ButtonStyle(bgcolor=ft.Colors.ERROR),
                     on_click=lambda _: (
                         page.pop_dialog(),
@@ -397,14 +397,14 @@ def show_manage_files_modal(
         page.show_dialog(del_dlg)
 
     def _handle_new_folder():
-        tf = ft.TextField(label="Folder name", autofocus=True)
+        tf = ft.TextField(label="文件夹名称", autofocus=True)
         folder_dlg = ft.AlertDialog(
-            title=ft.Text("New Folder"),
+            title=ft.Text("新建文件夹"),
             content=tf,
             actions=[
-                ft.TextButton("Cancel", on_click=lambda _: page.pop_dialog()),
+                ft.TextButton("取消", on_click=lambda _: page.pop_dialog()),
                 ft.FilledButton(
-                    "Create",
+                    "创建",
                     on_click=lambda _: (
                         page.pop_dialog(),
                         page.run_task(

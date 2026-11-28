@@ -201,7 +201,7 @@ def NotebookCell(
                             _report_focus(False),
                         ),
                         on_change=lambda e: _commit_source(e.control.value or ""),
-                        hint_text="Type markdown here...",
+                        hint_text="在此输入 Markdown 内容...",
                         content_padding=tokens.SPACE_SM,
                         expand=True,
                     ),
@@ -228,7 +228,7 @@ def NotebookCell(
                                 icon=ft.Icons.CHECK_ROUNDED,
                                 icon_size=tokens.ICON_SM,
                                 icon_color=AppColors.SUCCESS,
-                                tooltip="Done / Render Markdown",
+                                tooltip="完成 / 渲染 Markdown",
                                 on_click=lambda e: _finish_markdown_edit(),
                             ),
                             _make_actions_row(),
@@ -265,7 +265,7 @@ def NotebookCell(
                                 ft.IconButton(
                                     ft.Icons.EDIT_ROUNDED,
                                     icon_size=tokens.ICON_SM,
-                                    tooltip="Edit Markdown",
+                                    tooltip="编辑 Markdown",
                                     on_click=lambda e: setattr(
                                         cell, "is_editing", True
                                     ),
@@ -339,7 +339,7 @@ def NotebookCell(
     output_actions = ft.Row(
         controls=[
             ft.Text(
-                "OUTPUT",
+                "输出",
                 size=tokens.FONT_XXS,
                 color=ft.Colors.with_opacity(0.5, ft.Colors.ON_SURFACE),
                 weight=ft.FontWeight.W_600,
@@ -349,7 +349,7 @@ def NotebookCell(
                     ft.IconButton(
                         ft.Icons.TERMINAL_ROUNDED,
                         icon_size=tokens.ICON_SM,
-                        tooltip="Open Real Terminal",
+                        tooltip="打开交互终端",
                         on_click=lambda e: (
                             on_open_terminal() if on_open_terminal else None
                         ),
@@ -360,7 +360,7 @@ def NotebookCell(
                     ft.IconButton(
                         ft.Icons.COPY_ALL_ROUNDED,
                         icon_size=tokens.ICON_SM,
-                        tooltip="Copy Output",
+                        tooltip="复制输出",
                         visible=bool(output_controls),
                         on_click=lambda e: page.run_task(_copy_output_task, e),
                     ),
@@ -372,7 +372,7 @@ def NotebookCell(
                             ft.IconButton(
                                 ft.Icons.BUILD_ROUNDED,
                                 icon_size=tokens.ICON_SM,
-                                tooltip="Fix error",
+                                tooltip="AI 修复报错",
                                 visible=(
                                     on_fix_error is not None
                                     and looks_like_error(_output_text())
@@ -388,7 +388,7 @@ def NotebookCell(
                     ft.IconButton(
                         ft.Icons.CLEAR_ALL_ROUNDED,
                         icon_size=tokens.ICON_SM,
-                        tooltip="Clear Output",
+                        tooltip="清空输出",
                         on_click=lambda e: (
                             on_clear_output() if on_clear_output else None
                         ),
@@ -441,8 +441,7 @@ def NotebookCell(
                     on_blur=lambda e: _report_focus(False),
                     on_change=lambda e: _commit_source(e.control.value or ""),
                     hint_text=(
-                        "Write Python code here.\nPrefix with ! to run a terminal"
-                        " command\ne.g. !pip install requests"
+                        "在此编写 Python 代码。\n以 ! 开头可执行终端命令\n例如 !pip install requests"
                     ),
                     content_padding=tokens.SPACE_SM,
                     expand=True,
@@ -455,7 +454,7 @@ def NotebookCell(
                                 icon_size=tokens.ICON_MD,
                                 icon_color=AppColors.SUCCESS,
                                 on_click=lambda e: on_run() if on_run else None,
-                                tooltip="Run Cell",
+                                tooltip="运行单元格",
                                 visible=not cell.is_running,
                             ),
                             ft.Row(
@@ -472,7 +471,7 @@ def NotebookCell(
                                         on_click=lambda e: (
                                             on_stop() if on_stop else None
                                         ),
-                                        tooltip="Stop",
+                                        tooltip="停止",
                                     ),
                                 ],
                                 spacing=tokens.SPACE_XS,

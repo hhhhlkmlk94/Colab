@@ -118,14 +118,14 @@ def _router_status_line(state) -> str:
     status = str(getattr(state, "ai_router_status", "") or "")
     port = getattr(state, "ai_router_port", None)
     if status == "ready" and port:
-        return f"Running on 127.0.0.1:{port} — replies are being served."
+        return f"正在 127.0.0.1:{port} 运行，模型服务正常"
     if status == "stopped":
-        return "The local model router stopped. Start it to use the assistant."
+        return "本地模型路由已停止，请启动以使用助手。"
     if status == "unavailable":
-        return "No local model router is running. Start it to use the assistant."
+        return "本地模型路由未运行，请启动以使用助手。"
     if status == "starting":
-        return "Looking for a local model router…"
-    return "Router status unknown."
+        return "正在查找本地模型路由…"
+    return "路由状态未知。"
 
 
 def build_ai_section(page: ft.Page, state, services) -> ft.Column:
@@ -134,7 +134,7 @@ def build_ai_section(page: ft.Page, state, services) -> ft.Column:
 
     async def _credits_copy_async() -> str:
         if credits is None:
-            return "Assistant credits are unavailable in this build."
+            return "当前版本不支持助手额度。"
         try:
             is_premium = bool(getattr(state, "is_premium", False))
             balance = await credits.get_balance()
@@ -142,9 +142,9 @@ def build_ai_section(page: ft.Page, state, services) -> ft.Column:
                 # Same wording the assistant gate shows, so the two agree.
                 return ai_credits.out_of_credits_notice(balance, is_premium)
             cap = credits.daily_cap()  # reads state.is_premium live (DDGS parity)
-            return f"{balance} of {cap} credits left today · resets at 00:00 UTC"
+            return f"今日剩余额度: {balance} / {cap} · 00:00 UTC 重置"
         except Exception:
-            return "Credits update as you use the assistant."
+            return "使用助手时将自动更新额度。"
 
     # The credits line is built fresh from observable state on every render.
     # An async loader must NOT write to a control that came out of this body:
@@ -158,7 +158,7 @@ def build_ai_section(page: ft.Page, state, services) -> ft.Column:
     # `getattr` with a default so a caller can pass a state stub that
     # predates the field.
     saved_copy = getattr(state, "credits_copy", None)
-    shown = saved_copy if saved_copy is not None else "Loading credits…"
+    shown = saved_copy if saved_copy is not None else "正在加载额度…"
     credits_text = ft.Text(
         shown,
         size=tokens.FONT_SM,
@@ -266,11 +266,11 @@ def build_ai_section(page: ft.Page, state, services) -> ft.Column:
             ft.DropdownOption(
                 key=depth,
                 text={
-                    "auto": "Auto (the router decides)",
-                    "minimal": "Minimal",
-                    "low": "Low",
-                    "medium": "Medium",
-                    "high": "High",
+                    "auto": "自动 (由路由决定)",
+                    "minimal": "极简",
+                    "low": "快速",
+                    "medium": "均衡",
+                    "high": "深度",
                 }[depth],
             )
             for depth in constants.THINKING_DEPTHS
@@ -301,13 +301,13 @@ def build_ai_section(page: ft.Page, state, services) -> ft.Column:
     )
 
     model_row = _row(
-        "Assistant model",
+        "助手模型",
         _model_subtitle(state),
         trailing=ft.Row(
             controls=[
                 model_label,
                 ft.OutlinedButton(
-                    "Change",
+                    "切换",
                     on_click=lambda e: _pick_model(page, state, services),
                 ),
             ],
@@ -319,24 +319,21 @@ def build_ai_section(page: ft.Page, state, services) -> ft.Column:
 
     return ft.Column(
         controls=[
-            section_header("ASSISTANT"),
+            section_header("智能助手"),
             glass_card(
                 ft.Column(
                     controls=[
                         ft.Divider(height=tokens.SPACE_SM),
                         _row(
-                            "Thinking",
-                            "How hard the model thinks before it answers. "
-                            "Deeper thinking takes longer and shows more in the "
-                            "chat.",
+                            "思考深度",
+                            "控制模型回答前的推理深度。深度思考耗时更长，并展示更完整的推演过程。",
                             trailing=thinking_dropdown,
                             icon=ft.Icons.PSYCHOLOGY_ROUNDED,
                         ),
                         ft.Divider(height=tokens.SPACE_SM),
                         _row(
-                            "Router",
-                            "The local model router that answers the assistant. "
-                            "It starts automatically.",
+                            "模型路由",
+                            "为智能助手提供响应的本地模型路由，会自动启动。",
                             icon=ft.Icons.ROUTER_ROUNDED,
                         ),
                         ft.Container(
@@ -350,7 +347,7 @@ def build_ai_section(page: ft.Page, state, services) -> ft.Column:
                         model_row,
                         ft.Divider(height=tokens.SPACE_SM),
                         _row(
-                            "Credits",
+                            "助手额度",
                             ai_credits.credits_are_for_copy(),
                             icon=ft.Icons.BOLT_ROUNDED,
                         ),

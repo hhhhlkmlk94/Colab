@@ -66,7 +66,7 @@ def parse_outputs_to_controls(outputs: list) -> list[ft.Control]:
                         handled = True
                     except Exception as e:
                         output_controls.append(
-                            ft.Text(f"Image Error: {e}", color=AppColors.ERROR)
+                            ft.Text(f"图片加载失败: {e}", color=AppColors.ERROR)
                         )
                         handled = True
                     break
@@ -96,6 +96,6 @@ def parse_outputs_to_controls(outputs: list) -> list[ft.Control]:
                         break
             if not handled:
                 output_controls.append(
-                    ft.Text("(unsupported output)", size=tokens.FONT_XS, italic=True)
+                    ft.Text("(暂不支持的输出格式)", size=tokens.FONT_XS, italic=True)
                 )
     return output_controls

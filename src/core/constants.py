@@ -5,18 +5,10 @@ APP_FULL_NAME = "Colab Shell: Notebook & TTY"
 APP_VERSION = "2.2.1"
 APP_BUILD_NUMBER = 14
 UPDATE_CONFIG_URL = (
-    "https://raw.githubusercontent.com/Nwokike/Colab/main/version.json"
+    "https://raw.githubusercontent.com/hhhhlkmlk94/Colab/zh-cn/version.json"
 )
-GITHUB_RELEASES_URL = "https://github.com/Nwokike/Colab/releases/latest"
-# The repo root (no /releases) — the About "star us" target on desktop.
-GITHUB_REPO_URL = "https://github.com/Nwokike/Colab"
-# About-section targets (same values as DDGS/KTV — one developer account).
-CONTACT_EMAIL = "hello@kiri.ng"
-KIRI_APPS_PLAY_URL = "https://play.google.com/store/apps/dev?id=5797833969564243342"
-KIRI_APPS_URL = "https://kiri.ng/projects"
-PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=ng.kiri.collabshell"
-PRIVACY_POLICY_URL = "https://kiri.ng/privacy"
-TERMS_OF_SERVICE_URL = "https://kiri.ng/terms"
+GITHUB_RELEASES_URL = "https://github.com/hhhhlkmlk94/Colab/releases/latest"
+GITHUB_REPO_URL = "https://github.com/hhhhlkmlk94/Colab"
 
 # ── Storage keys ──────────────────────────────────────────────────────────────
 STORAGE_THEME = "colab_theme"
@@ -103,11 +95,6 @@ DAILY_PREMIUM_CREDITS = 500
 STORAGE_CREDITS = "colab_credits"
 STORAGE_LAST_RESET = "colab_last_reset"
 
-# The one banner unit every pooled banner uses (Sherlock's layout: the unit
-# id lives in constants, the builder in components/banner_ad.py). Matches
-# AdService.BANNER_ID_ANDROID_PROD.
-AD_BANNER_UNIT_ID = "ca-app-pub-5679949845754640/8726930570"
-
 # ── Kiri License (license.kiri.ng) ──────────────────────────────────────────
 # The only checkout in this build: direct APK installs, Windows and Linux.
 # The Worker owns payment policy; we hold a recovery ID and a signed
@@ -155,55 +142,51 @@ LOG_FORMATS = ["ipynb", "md", "jsonl", "txt"]
 AUTH_METHODS = ["oauth2", "adc"]
 
 # ── Labels ────────────────────────────────────────────────────────────────────
-LBL_HOME = "Home"
-LBL_HISTORY = "History"
-LBL_SETTINGS = "Settings"
-LBL_NOTEBOOKS = "Notebooks"
-LBL_TERMINAL = "Terminal"
-LBL_NEW_SESSION = "New Session"
-LBL_NEW_NOTEBOOK = "New Notebook"
-LBL_NEW_TERMINAL = "New Terminal"
-LBL_QUICK_RUN = "Quick Run"
-LBL_FILES = "Files"
-LBL_CLOUD_FILES = "Cloud Files"
-LBL_SESSIONS = "Sessions"
-LBL_ACTIVE_SESSIONS = "Active Sessions"
-LBL_EXECUTE = "Execute"
-LBL_STOP = "Stop"
-LBL_RESTART = "Restart Kernel"
-LBL_UPLOAD = "Upload"
-LBL_DOWNLOAD = "Download"
-LBL_INSTALL = "Install Packages"
-LBL_MOUNT_DRIVE = "Mount Drive"
-LBL_AUTH_GCP = "Auth GCP"
-LBL_OPEN_BROWSER = "Colab Web"
-LBL_EXPORT_LOG = "Export Log"
-LBL_MANAGE_COMPUTE = "Manage Compute"
-LBL_SIGN_IN = "Sign in to Google"
-LBL_RE_AUTH = "Re-authenticate"
+LBL_HOME = "首页"
+LBL_HISTORY = "历史"
+LBL_SETTINGS = "设置"
+LBL_NOTEBOOKS = "笔记本"
+LBL_TERMINAL = "终端"
+LBL_NEW_SESSION = "新建会话"
+LBL_NEW_NOTEBOOK = "新建笔记本"
+LBL_NEW_TERMINAL = "新建终端"
+LBL_QUICK_RUN = "快速运行"
+LBL_FILES = "文件"
+LBL_CLOUD_FILES = "云端文件"
+LBL_SESSIONS = "会话"
+LBL_ACTIVE_SESSIONS = "运行中的会话"
+LBL_EXECUTE = "运行"
+LBL_STOP = "停止"
+LBL_RESTART = "重启内核"
+LBL_UPLOAD = "上传"
+LBL_DOWNLOAD = "下载"
+LBL_INSTALL = "安装依赖"
+LBL_MOUNT_DRIVE = "挂载云盘"
+LBL_AUTH_GCP = "GCP 认证"
+LBL_OPEN_BROWSER = "网页版 Colab"
+LBL_EXPORT_LOG = "导出日志"
+LBL_MANAGE_COMPUTE = "管理计算资源"
+LBL_SIGN_IN = "登录 Google"
+LBL_RE_AUTH = "重新认证"
 
 # ── Error messages ────────────────────────────────────────────────────────────
-ERR_NETWORK = "Network error. Check your connection."
-ERR_GENERIC = "Something went wrong. Please try again."
-ERR_NO_SESSION = "No active sessions. Create one first."
-ERR_SESSION_LOST = "Session appears to be lost. It may have timed out."
-ERR_AUTH_EXPIRED = "Authentication expired. Please sign in again."
-ERR_CLI_NOT_FOUND = "Google Colab CLI is not installed or not accessible."
-
-# ── Ad top-up ─────────────────────────────────────────────────────────────────
-AD_TOPUP_CREDITS = 2
-AD_TOPUP_COOLDOWN_SEC = 30.0
+ERR_NETWORK = "网络错误，请检查您的网络连接。"
+ERR_GENERIC = "出现错误，请重试。"
+ERR_NO_SESSION = "暂无运行中的会话，请先创建一个。"
+ERR_SESSION_LOST = "会话似乎已断开，可能已超时。"
+ERR_AUTH_EXPIRED = "认证已过期，请重新登录。"
+ERR_CLI_NOT_FOUND = "未安装 Google Colab CLI 或无法访问。"
 
 # ── Help / tips (contextual guidance for non-developers) ──────────────────────
-TIP_CPU = "CPU sessions are always free and available. Great for light work."
-TIP_GPU_FREE = "T4 GPU is available on the free tier with usage limits."
-TIP_GPU_PAID = "This GPU requires Colab Pro or Pay As You Go."
-TIP_TPU_FREE = "TPU is available on the free tier with usage limits."
-TIP_SESSION_NAME = "Optional — a random name will be generated if left blank."
+TIP_CPU = "CPU 会话永久免费且随时可用，适合轻量任务。"
+TIP_GPU_FREE = "免费版提供 T4 GPU，存在使用额度限制。"
+TIP_GPU_PAID = "此 GPU 需要 Colab Pro 或按量付费。"
+TIP_TPU_FREE = "免费版提供 TPU，存在使用额度限制。"
+TIP_SESSION_NAME = "可选，留空将自动生成随机名称。"
 TIP_HIGH_RAM = (
-    "High-RAM shape requires Colab Pro or Pro+. "
-    "Ignored for L4 and TPU, which offer a single shape."
+    "高内存配置需要 Colab Pro 或 Pro+ 订阅。"
+    "L4 与 TPU 仅提供单一规格，将忽略此项。"
 )
-TIP_TIMEOUT = "Maximum time to wait for code execution to complete."
-TIP_DRIVE_MOUNT = "Mounts your Google Drive to access files from Colab."
-TIP_AUTH_OAUTH2 = "Sign in via browser. Recommended for most users."
+TIP_TIMEOUT = "等待代码执行完成的最长超时时间。"
+TIP_DRIVE_MOUNT = "挂载您的 Google 云端硬盘以便在 Colab 中访问文件。"
+TIP_AUTH_OAUTH2 = "通过浏览器登录认证，推荐大多数用户使用。"

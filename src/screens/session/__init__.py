@@ -69,15 +69,13 @@ def SessionScreen(session_name: str, mode: str, on_back) -> ft.Control:
             set_ended_modal_shown(True)
             page.show_dialog(
                 ft.AlertDialog(
-                    title=ft.Text("Session Not Found"),
+                    title=ft.Text("未找到会话"),
                     content=ft.Text(
-                        "This Colab runtime no longer exists on the server. "
-                        "Its kernel and remote files are unavailable. "
-                        "Local notebook and script drafts are preserved on this screen."
+                        "此 Colab 运行时已不在服务器上，其内核和远程文件不可用。本地笔记本与脚本草稿已保留。"
                     ),
                     actions=[
                         ft.FilledButton(
-                            "Return to Home",
+                            "返回首页",
                             on_click=lambda e: (page.pop_dialog(), on_back()),
                         ),
                     ],
@@ -109,12 +107,12 @@ def SessionScreen(session_name: str, mode: str, on_back) -> ft.Control:
 
     # ── Shared session actions (used by the FAB on both tabs) ────────────────
     async def _do_restart():
-        controller.show_snack("Restarting kernel...")
+        controller.show_snack("正在重启内核...")
         try:
             await services.colab.restart_kernel(
                 session_name, auth_method=state.auth_method
             )
-            controller.show_snack("✅ Kernel restarted")
+            controller.show_snack("✅ 内核已重启")
         except Exception as ex:
             controller.show_snack(f"❌ {ex}", is_error=True)
 
@@ -128,24 +126,24 @@ def SessionScreen(session_name: str, mode: str, on_back) -> ft.Control:
 
         page.show_dialog(
             ft.AlertDialog(
-                title=ft.Text("Restart Kernel?"),
+                title=ft.Text("确认重启内核?"),
                 content=ft.Text(
-                    "This will restart the Python kernel. All variables will be lost."
+                    "重启 Python 内核后，当前内存中的所有变量将被清空。"
                 ),
                 actions=[
-                    ft.TextButton("Cancel", on_click=_close),
-                    ft.FilledButton("Restart", on_click=_confirm),
+                    ft.TextButton("取消", on_click=_close),
+                    ft.FilledButton("重启", on_click=_confirm),
                 ],
             )
         )
 
     async def _do_stop():
-        controller.show_snack("Stopping session...")
+        controller.show_snack("正在停止会话...")
         try:
             await services.colab.stop_session(
                 session_name, auth_method=state.auth_method
             )
-            controller.show_snack("✅ Session terminated")
+            controller.show_snack("✅ 会话已终止")
             try:
                 state.active_sessions = (
                     await services.colab.list_sessions(auth_method=state.auth_method)
@@ -154,11 +152,6 @@ def SessionScreen(session_name: str, mode: str, on_back) -> ft.Control:
             except Exception:
                 logger.exception("Suppressed exception")
             controller.close_session()
-            # Interstitial at the natural break (proot-distro's close/leave
-            # rule); the 60s global gap prevents back-to-back ads.
-            ad_service = getattr(services, "ad_service", None)
-            if ad_service is not None:
-                page.run_task(ad_service.show_interstitial)
         except Exception as ex:
             controller.show_snack(f"❌ {ex}", is_error=True)
 
@@ -172,13 +165,13 @@ def SessionScreen(session_name: str, mode: str, on_back) -> ft.Control:
 
         page.show_dialog(
             ft.AlertDialog(
-                title=ft.Text("Stop Session?"),
+                title=ft.Text("确认停止会话?"),
                 content=ft.Text(
-                    "This will terminate the session and release all resources."
+                    "停止会话将终止运行并释放所有云端资源。"
                 ),
                 actions=[
-                    ft.TextButton("Cancel", on_click=_close),
-                    ft.FilledButton("Stop", on_click=_confirm),
+                    ft.TextButton("取消", on_click=_close),
+                    ft.FilledButton("停止", on_click=_confirm),
                 ],
             )
         )
@@ -229,7 +222,7 @@ def SessionScreen(session_name: str, mode: str, on_back) -> ft.Control:
                 services.colab,
                 session_name,
                 auth_method=state.auth_method,
-                ad_service=services.ad_service,
+                ad_service=None,
                 state=state,
             ),
             on_mount_drive=lambda e: page.run_task(
@@ -398,13 +391,11 @@ def SessionScreen(session_name: str, mode: str, on_back) -> ft.Control:
 
     is_offline = not state.is_online
     runtime_message = (
-        "Offline. Remote actions are unavailable; local edits remain on this screen."
+        "当前离线，远程操作不可用；本地编辑内容仍保留在页面中。"
         if is_offline
-        else "Colab no longer lists this runtime. Its kernel and remote files are "
-        "unavailable; local notebook and script drafts remain on this screen."
+        else "Colab 列表中已无此运行时，内核和远程文件不可用；本地草稿仍保留。"
         if runtime_status == "ended"
-        else "Could not verify this runtime. Its status is unknown; this does not "
-        "confirm that it ended."
+        else "无法验证此运行时状态，暂不能确认其是否已结束。"
     )
     runtime_banner = ft.Container(
         content=ft.Row(
@@ -420,7 +411,7 @@ def SessionScreen(session_name: str, mode: str, on_back) -> ft.Control:
                     size=tokens.FONT_XS,
                     expand=True,
                 ),
-                ft.TextButton("Back to Home", on_click=lambda e: on_back()),
+                ft.TextButton("返回首页", on_click=lambda e: on_back()),
             ],
             spacing=tokens.SPACE_SM,
             vertical_alignment=ft.CrossAxisAlignment.CENTER,
@@ -440,11 +431,11 @@ def SessionScreen(session_name: str, mode: str, on_back) -> ft.Control:
         else ft.Icons.DARK_MODE_ROUNDED
     )
     theme_tooltip = (
-        "System Theme"
+        "跟随系统主题"
         if state.theme_mode == ft.ThemeMode.SYSTEM
-        else "Light Theme"
+        else "浅色主题"
         if state.theme_mode == ft.ThemeMode.LIGHT
-        else "Dark Theme"
+        else "深色主题"
     )
     theme_btn = ft.IconButton(
         icon=theme_icon,
@@ -460,14 +451,14 @@ def SessionScreen(session_name: str, mode: str, on_back) -> ft.Control:
                     icon=ft.Icons.ARROW_BACK_ROUNDED,
                     on_click=lambda e: on_back(),
                     icon_size=tokens.ICON_MD,
-                    tooltip="Back to Home",
+                    tooltip="返回首页",
                 ),
                 ft.Container(
                     content=status_dot(_is_running),
-                    tooltip=f"Session {_status_text}",
+                    tooltip=f"会话状态: {_status_text}",
                 ),
                 ft.Text(
-                    session_name or "Active Session",
+                    session_name or "当前会话",
                     size=tokens.FONT_LG,
                     weight=ft.FontWeight.W_700,
                     max_lines=1,
@@ -489,8 +480,7 @@ def SessionScreen(session_name: str, mode: str, on_back) -> ft.Control:
                                     icon=ft.Icons.TUNE_ROUNDED,
                                     icon_size=tokens.ICON_SM,
                                     tooltip=(
-                                        f"Environment variables ({_env_count} set) — "
-                                        "tap to manage"
+                                        f"环境变量 (已设 {_env_count} 项) · 点击管理"
                                     ),
                                     on_click=_open_env_dialog,
                                 )

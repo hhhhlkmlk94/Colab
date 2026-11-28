@@ -17,7 +17,7 @@ def make_actions_row(
             ft.IconButton(
                 ft.Icons.COPY_ROUNDED,
                 icon_size=tokens.ICON_SM,
-                tooltip="Copy Code",
+                tooltip="复制代码",
                 on_click=lambda e: on_copy() if on_copy else None,
             )
         )
@@ -28,7 +28,7 @@ def make_actions_row(
             ft.IconButton(
                 ft.Icons.AUTO_AWESOME_OUTLINED,
                 icon_size=tokens.ICON_SM,
-                tooltip="Ask AI about this cell",
+                tooltip="向 AI 询问此单元格",
                 on_click=lambda e: on_ask_ai() if on_ask_ai else None,
             )
         )
@@ -37,20 +37,20 @@ def make_actions_row(
             ft.IconButton(
                 ft.Icons.ARROW_UPWARD_ROUNDED,
                 icon_size=tokens.ICON_SM,
-                tooltip="Move Up",
+                tooltip="上移",
                 on_click=lambda e: on_move_up() if on_move_up else None,
             ),
             ft.IconButton(
                 ft.Icons.ARROW_DOWNWARD_ROUNDED,
                 icon_size=tokens.ICON_SM,
-                tooltip="Move Down",
+                tooltip="下移",
                 on_click=lambda e: on_move_down() if on_move_down else None,
             ),
             ft.IconButton(
                 ft.Icons.DELETE_OUTLINE_ROUNDED,
                 icon_size=tokens.ICON_SM,
                 icon_color=AppColors.ERROR,
-                tooltip="Delete Cell",
+                tooltip="删除单元格",
                 on_click=lambda e: on_delete() if on_delete else None,
             ),
         ]
@@ -66,15 +66,15 @@ def make_actions_row(
 AI_CELL_ACTIONS = (
     (
         "explain",
-        "Explain this cell",
+        "解释此单元格",
         ft.Icons.MENU_BOOK_OUTLINED,
-        "What it does and why, in plain language",
+        "用通俗易懂的语言说明这段代码的作用",
     ),
     (
         "suggest",
-        "Suggest next cell",
+        "建议下一步代码",
         ft.Icons.LIGHTBULB_OUTLINE_ROUNDED,
-        "The most useful thing to run next",
+        "推荐接下来最值得运行的代码",
     ),
 )
 
@@ -129,7 +129,7 @@ def ai_menu(page: ft.Page, cell_id: str, on_pick) -> None:
             title=ft.Row(
                 [
                     ft.Icon(tokens.ASSISTANT_ICON, size=tokens.ICON_SM),
-                    ft.Text("Ask AI about this cell"),
+                    ft.Text("向 AI 询问此单元格"),
                 ],
                 spacing=tokens.SPACE_SM,
             ),
@@ -137,7 +137,7 @@ def ai_menu(page: ft.Page, cell_id: str, on_pick) -> None:
                 content=ft.Column(rows, spacing=tokens.SPACE_NONE, tight=True),
                 width=340,
             ),
-            actions=[ft.TextButton("Cancel", on_click=lambda e: page.pop_dialog())],
+            actions=[ft.TextButton("取消", on_click=lambda e: page.pop_dialog())],
             actions_alignment=ft.MainAxisAlignment.END,
         )
     )
@@ -153,11 +153,11 @@ def _snack(page: ft.Page, message: str, is_error: bool = False):
 async def copy_code(page: ft.Page, code: str):
     """Copy cell source code to clipboard."""
     if not code or not code.strip():
-        _snack(page, "Cell code is empty.")
+        _snack(page, "单元格代码为空。")
         return
     try:
         await ft.Clipboard().set(code.strip())
-        _snack(page, "📋 Cell code copied to clipboard!")
+        _snack(page, "📋 代码已复制到剪贴板!")
     except Exception as ex:
         logger.error("Copy code failed: %s", ex)
 
@@ -165,7 +165,7 @@ async def copy_code(page: ft.Page, code: str):
 async def copy_output(page: ft.Page, outputs: list):
     """Copy notebook output text to clipboard supporting all output types."""
     if not outputs:
-        _snack(page, "No output to copy.")
+        _snack(page, "暂无可复制的输出。")
         return
 
     text_to_copy = ""
@@ -215,14 +215,14 @@ async def copy_output(page: ft.Page, outputs: list):
     # copying the literal string None is how the owner got a copy button that
     # "couldn't copy".
     if final_text in ("", "None"):
-        _snack(page, "No output to copy.")
+        _snack(page, "暂无可复制的输出。")
         return
 
     if final_text:
         try:
             await ft.Clipboard().set(final_text)
-            _snack(page, "📋 Output copied to clipboard!")
+            _snack(page, "📋 输出内容已复制到剪贴板!")
         except Exception as ex:
             logger.error("Copy output failed: %s", ex)
     else:
-        _snack(page, "No text in output to copy.")
+        _snack(page, "输出中没有可复制的文本。")

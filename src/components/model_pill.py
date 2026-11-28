@@ -80,7 +80,7 @@ def _tier_label(entry: dict) -> str:
     from services import model_catalog
 
     tier = model_catalog.tier_of(entry)
-    return {"high": "high tier", "medium": "medium tier"}.get(tier, "")
+    return {"high": "高档", "medium": "中档"}.get(tier, "")
 
 
 def _app_state():
@@ -178,20 +178,20 @@ def pill_state() -> PillState:
     # not any model existed, and the pill then had nothing honest to show.
     discovering = status == "ready" and not model_catalog.pickable_models()
     if status in _DEAD_STATUSES:
-        label = "Offline"
+        label = "离线"
         active = False
         message = (
-            "The local model router stopped."
+            "本地模型路由已停止。"
             if status == "stopped"
-            else "No local model router is running. Replies wait for it."
+            else "本地模型路由未运行，回复需等待其启动。"
         )
-        action = "Start router"
+        action = "启动路由"
         spinning = False
     elif status == "starting" or discovering:
-        label = "Starting gateway…"
+        label = "正在启动网关…"
         active = False
-        message = "Discovering available models…"
-        action = "Start router" if status == "starting" else "Refresh"
+        message = "正在查找可用模型…"
+        action = "启动路由" if status == "starting" else "刷新"
         spinning = True
     else:
         # Ready with models: name what will serve — the user's pick, or the
@@ -202,8 +202,8 @@ def pill_state() -> PillState:
         spinning = False
         if not label:
             active = False
-            message = "No models reported by the router."
-            action = "Refresh"
+            message = "路由暂未返回可用模型。"
+            action = "刷新"
 
     return PillState(
         label=label,
@@ -225,7 +225,7 @@ def _tier_caption(entry: dict) -> str:
     return " · ".join(
         part
         for part in (
-            {"high": "high tier", "medium": "medium tier"}.get(tier, ""),
+            {"high": "高档", "medium": "中档"}.get(tier, ""),
             model_catalog.model_hint(entry),
         )
         if part
@@ -369,18 +369,18 @@ def build_model_pill(page: ft.Page, *, on_pick=None) -> ft.PopupMenuButton:
         async def _refresh(e=None):
             await refresh_catalog_and_pill(page)
 
-        runner = _start if state.action == "Start router" else _refresh
+        runner = _start if state.action == "启动路由" else _refresh
         items.append(
             ft.PopupMenuItem(
                 content=ft.Column(
                     [
                         ft.Text(
-                            state.message or "No models reported by the router.",
+                            state.message or "路由暂未返回可用模型。",
                             size=tokens.FONT_SM,
                             color=ft.Colors.ON_SURFACE_VARIANT,
                         ),
                         ft.Text(
-                            state.action or "Refresh",
+                            state.action or "刷新",
                             size=tokens.FONT_XS,
                             weight=ft.FontWeight.W_600,
                             color=brand_color(),
@@ -412,7 +412,7 @@ def build_model_pill(page: ft.Page, *, on_pick=None) -> ft.PopupMenuButton:
                             color=ft.Colors.ON_SURFACE_VARIANT,
                         ),
                         ft.Text(
-                            "Refresh models",
+                            "刷新模型列表",
                             size=tokens.FONT_XS,
                             weight=ft.FontWeight.W_600,
                             color=ft.Colors.ON_SURFACE_VARIANT,
@@ -426,7 +426,7 @@ def build_model_pill(page: ft.Page, *, on_pick=None) -> ft.PopupMenuButton:
         )
 
     label = state.label
-    offline = label == "Offline"
+    offline = label == "离线"
     # The colour comes from the state, not from the displayed string: a model
     # literally named "Offline" must not turn the pill red, and an unknown
     # status must not get a healthy green.

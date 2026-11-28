@@ -53,11 +53,11 @@ def test_no_page_update_from_the_render_body():
 def test_first_paint_is_loading_not_a_false_error():
     """Before the catalog resolves, the card says it is loading (KTV:1170)."""
     text = _card()
-    assert "Loading unlock options" in text
-    assert "Contacting the license service" in text
+    assert "正在加载解锁选项" in text
+    assert "正在连接授权服务" in text
     # And the unreachable copy exists too, for a real failure (KTV:1161).
-    assert "Unlock options unavailable" in text
-    assert "Tap Retry to try again." in text
+    assert "解锁选项暂不可用" in text
+    assert "点击重试。" in text
 
 
 # ── the rows, in KTV's order ────────────────────────────────────────────────
@@ -124,8 +124,8 @@ def test_recovery_id_row_shows_the_id():
 
 def test_restore_purchases_row_exists_and_calls_the_service():
     text = _card()
-    assert '"Restore purchases"' in text
-    assert "Re-check ownership (new device / reinstall)" in text
+    assert '"恢复购买"' in text
+    assert "重新验证购买权限 (更换设备 / 重装)" in text
     assert "kiri_restore" in text, "the restore dialog must call the service"
 
 
@@ -170,8 +170,8 @@ def test_email_dialog_is_exactly_one_field():
     """KTV:1003-1025 — the dialog is the field and nothing else."""
     text = _card()
     assert "KeyboardType.EMAIL" in text
-    assert "Unlock ColabShell Premium —" in text
-    assert '"Continue"' in text
+    assert "解锁 ColabShell 高级版 —" in text
+    assert '"继续"' in text
 
 
 def test_checkout_uses_the_platform_launcher_with_an_https_guard():

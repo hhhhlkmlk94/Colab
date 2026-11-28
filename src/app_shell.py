@@ -23,7 +23,7 @@ from state import AppStateCtx, ControllerMethodsCtx, ServiceCtx
 
 logger = logging.getLogger("AppShell")
 
-_TAB_NAMES = ("Home", "Notebooks", "Terminal", "Files", "Settings")
+_TAB_NAMES = ("首页", "笔记本", "终端", "文件", "设置")
 _TAB_ICONS = (
     ft.Icons.HOME_OUTLINED,
     ft.Icons.EDIT_NOTE_ROUNDED,
@@ -90,13 +90,13 @@ def AppShell() -> Control:
         screen; these are the ones available everywhere."""
         commands = [
             (
-                "Command palette",
+                "命令面板",
                 ft.Icons.KEYBOARD_COMMAND_KEY_ROUNDED,
                 "Ctrl+K",
                 _open_palette,
             ),
             (
-                "Keyboard shortcuts",
+                "键盘快捷键",
                 ft.Icons.KEYBOARD_ROUNDED,
                 "F1",
                 lambda: open_shortcuts_help(page, "global"),
@@ -104,15 +104,15 @@ def AppShell() -> Control:
         ]
         commands.append(
             (
-                "Open Assistant",
+                "打开智能助手",
                 tokens.ASSISTANT_ICON,
-                "Chat with the assistant",
+                "与智能助手对话",
                 lambda: controller.open_assistant(),
             )
         )
         commands.extend(
             (
-                "Go to " + name,
+                "切换到 " + name,
                 ft.Icons.LAUNCH_ROUNDED,
                 f"Ctrl+{i + 1}",
                 lambda i=i: controller.navigate_tab(i),
@@ -121,9 +121,9 @@ def AppShell() -> Control:
         )
         commands.append(
             (
-                "Toggle theme",
+                "切换主题",
                 ft.Icons.BRIGHTNESS_6_ROUNDED,
-                "Light / dark / system",
+                "浅色 / 深色 / 跟随系统",
                 controller.toggle_theme,
             )
         )
@@ -241,7 +241,7 @@ def AppShell() -> Control:
             # Only the meaning changes between "new chat" and "restore", so
             # relabel in place rather than rebuilding the button.
             wanted = (
-                "Back to Assistant" if state.assistant_minimized else "Ask Assistant"
+                "返回助手" if state.assistant_minimized else "询问助手"
             )
             if current.tooltip != wanted:
                 current.tooltip = wanted
@@ -253,9 +253,9 @@ def AppShell() -> Control:
             foreground_color=ft.Colors.WHITE,
             bgcolor=brand_color(page),
             mini=True,
-            tooltip="Back to Assistant"
+            tooltip="返回助手"
             if state.assistant_minimized
-            else "Ask Assistant",
+            else "询问助手",
             on_click=lambda e: controller.open_assistant(),
         )
         _assistant_fab_ref.current = fab
@@ -341,8 +341,8 @@ def AppShell() -> Control:
             except Exception as exc:
                 state.auth_status = "unavailable"
                 state.auth_error = (
-                    "Could not verify sign-in with Google "
-                    f"({type(exc).__name__}). Check your connection and retry."
+                    "无法向 Google 验证登录状态 "
+                    f"({type(exc).__name__})。请检查网络后重试。"
                 )
                 logger.warning(
                     "Retry auth verification failed (%s)", type(exc).__name__
@@ -371,9 +371,9 @@ def AppShell() -> Control:
                         constants.STORAGE_ONBOARDING_DONE, "true"
                     )
                 controller.show_snack(
-                    "Back online!"
+                    "网络已恢复连接!"
                     if state.is_authenticated
-                    else "Connection restored. Sign in to continue."
+                    else "网络已恢复，请登录后继续。"
                 )
             page.update()
 
@@ -381,15 +381,14 @@ def AppShell() -> Control:
         return OfflineFlow(
             on_retry=lambda: page.run_task(_on_retry),
             title=(
-                "Sign-in verification unavailable"
+                "登录验证暂不可用"
                 if verification_unavailable
-                else "No internet connection"
+                else "当前无网络连接"
             ),
             message=(
                 state.auth_error
                 if verification_unavailable
-                else "Check your network and try again.\n"
-                "You need a connection to sign in and manage sessions."
+                else "请检查网络连接后重试。\n需要联网才能登录并管理会话。"
             ),
         )
 
@@ -410,11 +409,11 @@ def AppShell() -> Control:
         else ft.Icons.DARK_MODE_ROUNDED
     )
     theme_tooltip = (
-        "System Theme"
+        "跟随系统主题"
         if state.theme_mode == ft.ThemeMode.SYSTEM
-        else "Light Theme"
+        else "浅色主题"
         if state.theme_mode == ft.ThemeMode.LIGHT
-        else "Dark Theme"
+        else "深色主题"
     )
     theme_btn = ft.IconButton(
         icon=theme_icon,
@@ -436,7 +435,7 @@ def AppShell() -> Control:
                                     icon=ft.Icons.ARROW_BACK_ROUNDED,
                                     on_click=lambda e: controller.close_history(),
                                     icon_size=tokens.ICON_MD,
-                                    tooltip="Back",
+                                    tooltip="返回",
                                 ),
                                 ft.Text(
                                     constants.LBL_HISTORY,
@@ -483,7 +482,7 @@ def AppShell() -> Control:
                                         icon=ft.Icons.ARROW_BACK_ROUNDED,
                                         on_click=lambda e: controller.close_session(),
                                         icon_size=tokens.ICON_MD,
-                                        tooltip="Back to Home",
+                                        tooltip="返回首页",
                                     ),
                                     ft.Text(
                                         f"{constants.LBL_FILES} — {state.active_session_name}",
@@ -542,11 +541,11 @@ def AppShell() -> Control:
         else ft.Icons.DARK_MODE_ROUNDED
     )
     theme_tooltip = (
-        "System Theme"
+        "跟随系统主题"
         if state.theme_mode == ft.ThemeMode.SYSTEM
-        else "Light Theme"
+        else "浅色主题"
         if state.theme_mode == ft.ThemeMode.LIGHT
-        else "Dark Theme"
+        else "深色主题"
     )
     theme_btn = ft.IconButton(
         icon=theme_icon,
@@ -561,16 +560,16 @@ def AppShell() -> Control:
         if state.update_available:
             update_data = state.update_data or {}
             label = (
-                update_data.get("version", "Update")
+                update_data.get("version", "更新")
                 if update_data.get("type") != "announcement"
-                else "News"
+                else "公告"
             )
             content = ft.Row(
                 controls=[
                     ft.Text(
-                        f"Update: {label} Available!"
+                        f"更新: {label}"
                         if update_data.get("type") != "announcement"
-                        else "News",
+                        else "公告",
                         size=11,
                         weight=ft.FontWeight.BOLD,
                         color=ft.Colors.PRIMARY,
@@ -593,7 +592,7 @@ def AppShell() -> Control:
                 bgcolor=ft.Colors.with_opacity(0.15, ft.Colors.PRIMARY),
                 border=ft.Border.all(1.5, ft.Colors.PRIMARY),
                 ink=True,
-                tooltip="New update available — tap to view",
+                tooltip="有新版本可用，点击查看",
                 on_click=lambda e: controller.open_version_dialog(),
             )
         return ft.Container(
@@ -608,7 +607,7 @@ def AppShell() -> Control:
             border_radius=10,
             bgcolor=ft.Colors.with_opacity(0.08, ft.Colors.ON_SURFACE_VARIANT),
             ink=True,
-            tooltip="What's New — version & changelog",
+            tooltip="版本信息与更新日志",
             on_click=lambda e: controller.open_version_dialog(),
         )
 

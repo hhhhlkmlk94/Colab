@@ -61,7 +61,7 @@ async def check_from_dialog(page: ft.Page):
         state.update_data = result
         show_version_dialog(page, result)
     else:
-        show_notification(page, f"✓ {APP_VERSION} is up to date")
+        show_notification(page, f"✓ {APP_VERSION} 已是最新版本")
 
 
 def _build_update_buttons(page: ft.Page, data: dict) -> list[ft.Control]:
@@ -81,7 +81,7 @@ def _build_update_buttons(page: ft.Page, data: dict) -> list[ft.Control]:
         )
         buttons.append(
             ft.OutlinedButton(
-                content=ft.Text("Direct APK (GitHub)", font_family="Outfit"),
+                content=ft.Text("直接下载 APK (GitHub)", font_family="Outfit"),
                 icon=ft.Icons.DOWNLOAD_ROUNDED,
                 on_click=lambda e, u=github_url: _pop_and_launch(page, u),
             )
@@ -89,7 +89,7 @@ def _build_update_buttons(page: ft.Page, data: dict) -> list[ft.Control]:
     else:
         buttons.append(
             ft.FilledButton(
-                content=ft.Text("Download from GitHub", font_family="Outfit"),
+                content=ft.Text("前往 GitHub 下载", font_family="Outfit"),
                 icon=ft.Icons.DOWNLOAD_ROUNDED,
                 on_click=lambda e, u=github_url: _pop_and_launch(page, u),
             )
@@ -97,7 +97,7 @@ def _build_update_buttons(page: ft.Page, data: dict) -> list[ft.Control]:
     if not data.get("mandatory"):
         buttons.append(
             ft.TextButton(
-                content=ft.Text("Later", font_family="Outfit"),
+                content=ft.Text("稍后", font_family="Outfit"),
                 on_click=lambda e: page.pop_dialog(),
             )
         )
@@ -107,12 +107,12 @@ def _build_update_buttons(page: ft.Page, data: dict) -> list[ft.Control]:
 def _build_current_buttons(page: ft.Page) -> list[ft.Control]:
     return [
         ft.OutlinedButton(
-            content=ft.Text("Check for Updates", font_family="Outfit"),
+            content=ft.Text("检查更新", font_family="Outfit"),
             icon=ft.Icons.SYNC_ROUNDED,
             on_click=lambda e: page.run_task(check_from_dialog, page),
         ),
         ft.TextButton(
-            content=ft.Text("Close", font_family="Outfit"),
+            content=ft.Text("关闭", font_family="Outfit"),
             on_click=lambda e: page.pop_dialog(),
         ),
     ]
@@ -126,7 +126,7 @@ def show_version_dialog(page: ft.Page, update_data: dict | None = None):
 
     if is_update:
         title_text = data.get("title") or (
-            f"Version {data.get('version', '')} Available!"
+            f"发现新版本 {data.get('version', '')}!"
         )
         icon = (
             ft.Icons.CAMPAIGN_ROUNDED
@@ -141,10 +141,10 @@ def show_version_dialog(page: ft.Page, update_data: dict | None = None):
         body = ft.Column(
             controls=[
                 ft.Text(
-                    f"Version {data.get('version', '')} is now available.",
+                    f"新版本 {data.get('version', '')} 现已发布。",
                     size=13,
                 ),
-                ft.Text("What's New:", size=13, weight=ft.FontWeight.W_600),
+                ft.Text("更新内容:", size=13, weight=ft.FontWeight.W_600),
                 ft.Container(
                     content=ft.Markdown(
                         data.get("release_notes", ""),
@@ -162,13 +162,13 @@ def show_version_dialog(page: ft.Page, update_data: dict | None = None):
         actions = _build_update_buttons(page, data)
         modal = bool(data.get("mandatory"))
     else:
-        title_text = "You're up to date"
+        title_text = "当前已是最新版本"
         icon = ft.Icons.VERIFIED_ROUNDED
         icon_color = ft.Colors.PRIMARY
         body = ft.Column(
             controls=[
-                ft.Text(f"✓ Latest version · v{APP_VERSION}", size=13),
-                ft.Text("What's New:", size=13, weight=ft.FontWeight.W_600),
+                ft.Text(f"✓ 最新版本 · v{APP_VERSION}", size=13),
+                ft.Text("更新内容:", size=13, weight=ft.FontWeight.W_600),
                 ft.Container(
                     content=ft.Markdown(
                         notes_for(APP_VERSION),

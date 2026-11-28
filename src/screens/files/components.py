@@ -40,19 +40,19 @@ def build_empty_dir_view(on_upload) -> ft.Control:
                     color=ft.Colors.with_opacity(0.3, ft.Colors.ON_SURFACE),
                 ),
                 ft.Text(
-                    "Empty directory",
+                    "空目录",
                     size=tokens.FONT_MD,
                     color=ft.Colors.ON_SURFACE_VARIANT,
                     weight=ft.FontWeight.W_500,
                 ),
                 ft.Text(
-                    "No files or folders found in this location",
+                    "当前目录下没有任何文件或文件夹",
                     size=tokens.FONT_XS,
                     color=ft.Colors.ON_SURFACE_VARIANT,
                 ),
                 ft.Container(height=tokens.SPACE_XS),
                 ft.FilledTonalButton(
-                    "Upload a file",
+                    "上传文件",
                     icon=ft.Icons.UPLOAD_ROUNDED,
                     on_click=on_upload,
                 ),

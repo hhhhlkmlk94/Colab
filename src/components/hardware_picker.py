@@ -24,8 +24,8 @@ def build_hardware_picker(
     # Session name field
     name_field = ft.TextField(
         ref=name_ref,
-        label="Session Name",
-        hint_text="Auto-generated if blank",
+        label="会话名称",
+        hint_text="留空将自动生成",
         prefix_icon=ft.Icons.LABEL_OUTLINE_ROUNDED,
         border=ft.OutlineInputBorder(border_radius=tokens.RADIUS_MD),
         text_size=tokens.FONT_MD,
@@ -104,13 +104,13 @@ def build_hardware_picker(
     # GPU model dropdown
     gpu_dropdown = ft.Dropdown(
         ref=gpu_ref,
-        label="GPU Model",
+        label="GPU 型号",
         options=[
-            ft.dropdown.Option(key="T4", text="T4  ·  Free tier"),
-            ft.dropdown.Option(key="L4", text="L4  ·  Pro"),
-            ft.dropdown.Option(key="G4", text="G4  ·  Pro"),
-            ft.dropdown.Option(key="A100", text="A100  ·  Pro / Pay As You Go"),
-            ft.dropdown.Option(key="H100", text="H100  ·  Pro / Pay As You Go"),
+            ft.dropdown.Option(key="T4", text="T4  ·  免费版"),
+            ft.dropdown.Option(key="L4", text="L4  ·  Pro 订阅"),
+            ft.dropdown.Option(key="G4", text="G4  ·  Pro 订阅"),
+            ft.dropdown.Option(key="A100", text="A100  ·  Pro / 按量付费"),
+            ft.dropdown.Option(key="H100", text="H100  ·  Pro / 按量付费"),
         ],
         value="T4",
         leading_icon=ft.Icons.DEVELOPER_BOARD_ROUNDED,
@@ -123,10 +123,10 @@ def build_hardware_picker(
     # TPU model dropdown
     tpu_dropdown = ft.Dropdown(
         ref=tpu_ref,
-        label="TPU Model",
+        label="TPU 型号",
         options=[
-            ft.dropdown.Option(key="v5e1", text="v5e1  ·  Free tier"),
-            ft.dropdown.Option(key="v6e1", text="v6e1  ·  Pro"),
+            ft.dropdown.Option(key="v5e1", text="v5e1  ·  免费版"),
+            ft.dropdown.Option(key="v6e1", text="v6e1  ·  Pro 订阅"),
         ],
         value="v5e1",
         leading_icon=ft.Icons.BOLT_ROUNDED,
@@ -140,15 +140,15 @@ def build_hardware_picker(
     # option there, so no control is shown instead of a dead one.
     high_mem_switch = ft.Switch(
         ref=high_mem_ref,
-        label="High-RAM  ·  Pro/Pro+ only",
+        label="高内存  ·  仅限 Pro/Pro+",
         value=high_mem_default,
         on_change=_on_high_mem_change,
     )
-    high_mem_caption = tip_text("Requires Colab Pro or Pro+ entitlement.")
+    high_mem_caption = tip_text("需要 Colab Pro 或 Pro+ 会员权限。")
 
     # Create button
     create_btn = ft.FilledButton(
-        content=ft.Text("Create Session"),
+        content=ft.Text("创建会话"),
         icon=ft.Icons.ROCKET_LAUNCH_ROUNDED,
         on_click=on_create,
         style=ft.ButtonStyle(
@@ -164,7 +164,7 @@ def build_hardware_picker(
             controls=[
                 # Header
                 ft.Text(
-                    "Create a cloud runtime to execute Python code",
+                    "创建云端运行环境以执行 Python 代码",
                     size=tokens.FONT_SM,
                     color=ft.Colors.ON_SURFACE_VARIANT,
                 ),
@@ -174,7 +174,7 @@ def build_hardware_picker(
                 tip_text(constants.TIP_SESSION_NAME),
                 ft.Divider(height=tokens.SPACE_SM, color=ft.Colors.TRANSPARENT),
                 # Hardware
-                ft.Text("Hardware", size=tokens.FONT_MD, weight=ft.FontWeight.W_600),
+                ft.Text("硬件配置", size=tokens.FONT_MD, weight=ft.FontWeight.W_600),
                 hardware_selector,
                 tip_text(constants.TIP_CPU),
                 ft.Divider(height=tokens.SPACE_SM, color=ft.Colors.TRANSPARENT),

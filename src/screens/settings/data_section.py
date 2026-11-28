@@ -40,21 +40,20 @@ def build_data_section(page: ft.Page, state, services) -> ft.Column:
                         await services.storage.delete(key)
                     except Exception:
                         logger.exception("Suppressed exception")
-                show_notification(page, "✅ Local preferences and cache cleared.")
+                show_notification(page, "✅ 已清除本地偏好与缓存。")
             except Exception as ex:
-                show_notification(page, f"❌ Clear failed: {ex}", is_error=True)
+                show_notification(page, f"❌ 清除失败: {ex}", is_error=True)
 
         dialog = ft.AlertDialog(
-            title=ft.Text("Clear All Local Data?"),
+            title=ft.Text("确认清除所有本地数据?"),
             content=ft.Text(
-                "This will reset saved preferences, timeout, and hardware defaults. "
-                "Your Google account authentication and active Colab sessions will not be affected.",
+                "此操作将重置已保存的偏好、超时及默认硬件配置。您的 Google 账号登录状态与当前 Colab 会话不受影响。",
                 size=tokens.FONT_SM,
             ),
             actions=[
-                ft.TextButton("Cancel", on_click=_close),
+                ft.TextButton("取消", on_click=_close),
                 ft.FilledButton(
-                    "Clear",
+                    "清除",
                     style=ft.ButtonStyle(
                         bgcolor=ft.Colors.ERROR,
                         color=ft.Colors.WHITE,
@@ -67,7 +66,7 @@ def build_data_section(page: ft.Page, state, services) -> ft.Column:
 
     return ft.Column(
         controls=[
-            section_header("DATA & STORAGE"),
+            section_header("数据与存储"),
             glass_card(
                 ft.Column(
                     controls=[
@@ -81,19 +80,19 @@ def build_data_section(page: ft.Page, state, services) -> ft.Column:
                                 ft.Column(
                                     controls=[
                                         ft.Text(
-                                            "Clear Local Data",
+                                            "清除本地数据",
                                             size=tokens.FONT_MD,
                                             weight=ft.FontWeight.W_500,
                                         ),
                                         tip_text(
-                                            "Reset local preferences, cache, and hardware defaults"
+                                            "重置本地偏好设置、缓存与默认硬件配置"
                                         ),
                                     ],
                                     spacing=tokens.SPACE_XXS,
                                     expand=True,
                                 ),
                                 ft.OutlinedButton(
-                                    "Clear",
+                                    "清除",
                                     style=ft.ButtonStyle(color=ft.Colors.ERROR),
                                     on_click=_open_clear_data_dialog,
                                 ),

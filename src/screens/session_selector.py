@@ -6,7 +6,6 @@ import logging
 
 import flet as ft
 
-from components.banner_ad import pooled_banner_ad
 from components.session_card import build_session_card
 from core import constants, tokens
 from core.styles import section_header
@@ -79,12 +78,12 @@ def SessionSelectorTab(mode: str) -> ft.Control:
                             color=ft.Colors.ON_SURFACE_VARIANT,
                         ),
                         ft.Text(
-                            "No active sessions",
+                            "暂无运行中的会话",
                             size=tokens.FONT_MD,
                             color=ft.Colors.ON_SURFACE_VARIANT,
                         ),
                         ft.Text(
-                            "Create a new session to get started.",
+                            "创建一个新会话即可开始。",
                             size=tokens.FONT_XS,
                             color=ft.Colors.ON_SURFACE_VARIANT,
                         ),
@@ -109,7 +108,6 @@ def SessionSelectorTab(mode: str) -> ft.Control:
     return ft.Column(
         controls=[
             new_session_btn,
-            pooled_banner_ad("sessions-1", page),
             section_header(constants.LBL_ACTIVE_SESSIONS.upper()),
             ft.Column(controls=controls, spacing=0),
         ],

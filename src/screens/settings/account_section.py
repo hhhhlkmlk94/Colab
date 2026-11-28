@@ -41,17 +41,16 @@ def format_usage_values(usage: dict) -> tuple[list[tuple[str, str]], bool]:
     rate = float(usage.get("rate", 0.0) or 0.0)
     count = int(usage.get("assignments", 0) or 0)
     rows = [
-        ("Compute-unit balance", f"{balance:.2f} compute units"),
-        ("Usage rate", f"{rate:.2f}/hr"),
-        ("Active assignments", f"{count}"),
+        ("计算单元余额", f"{balance:.2f} 计算单元"),
+        ("消耗速率", f"{rate:.2f}/小时"),
+        ("运行中实例", f"{count}"),
     ]
     return rows, balance <= 0
 
 
 def free_tier_copy() -> str:
     return (
-        "No paid compute-unit balance — free-tier runtimes only. "
-        "Usage rate still applies to paid hardware."
+        "无付费计算单元余额，当前仅可使用免费运行时。付费硬件仍按速率计费。"
     )
 
 
@@ -104,15 +103,15 @@ def _format_updated(store: dict) -> str:
     if age < 0:
         age = 0.0
     if age < 60:
-        return "As of just now"
+        return "刚刚更新"
     minutes = int(age // 60)
     if minutes < 60:
-        return f"As of {minutes} minute{'s' if minutes != 1 else ''} ago"
+        return f"{minutes} 分钟前更新"
     hours = int(minutes // 60)
     if hours < 24:
-        return f"As of {hours} hour{'s' if hours != 1 else ''} ago"
+        return f"{hours} 小时前更新"
     days = int(hours // 24)
-    return f"As of {days} day{'s' if days != 1 else ''} ago"
+    return f"{days} 天前更新"
 
 
 def _usage_is_stale(store: dict) -> bool:
@@ -156,7 +155,7 @@ def _usage_spinner_row(store: dict) -> list:
             controls=[
                 ft.ProgressRing(width=tokens.SPINNER_SM, height=tokens.SPINNER_SM),
                 ft.Text(
-                    "Loading usage…",
+                    "正在加载用量…",
                     size=tokens.FONT_SM,
                     color=ft.Colors.ON_SURFACE_VARIANT,
                 ),
@@ -179,11 +178,11 @@ def _usage_rows(store: dict) -> list:
     if usage is None:
         reason = store.get("reason") or "no-cache"
         copy = {
-            "signed-out": "Sign in to load your compute-unit balance.",
-            "offline": "You're offline — reconnect to load usage.",
-            "fetch-failed": "Couldn't reach Colab — check your connection and retry.",
-            "no-cache": "Usage unavailable. Tap Check now to retry.",
-        }.get(reason, "Usage unavailable. Tap Check now to retry.")
+            "signed-out": "登录后即可加载您的计算单元余额。",
+            "offline": "当前离线，联网后可加载用量。",
+            "fetch-failed": "无法连接 Colab，请检查网络后重试。",
+            "no-cache": "暂无用量数据，点击「立即查询」重试。",
+        }.get(reason, "暂无用量数据，点击「立即查询」重试。")
         return [
             ft.Text(
                 copy,
@@ -197,9 +196,9 @@ def _usage_rows(store: dict) -> list:
     if needs_free_copy:
         rows.append(tip_text(free_tier_copy()))
     if store["error"]:
-        rows.append(tip_text("Couldn't refresh usage — showing last known values."))
+        rows.append(tip_text("刷新失败，当前显示上次缓存的数据。"))
     elif usage.get("cached"):
-        rows.append(tip_text("Cached values — tap Check now for the latest."))
+        rows.append(tip_text("当前为缓存数据，点击「立即查询」获取最新状态。"))
     stamped = _format_updated(store)
     if stamped:
         rows.append(tip_text(stamped))
@@ -208,7 +207,7 @@ def _usage_rows(store: dict) -> list:
 
 def _usage_header() -> ft.Row:
     refresh_btn = ft.TextButton(
-        "Check now",
+        "立即查询",
         icon=ft.Icons.REFRESH_ROUNDED,
         style=ft.ButtonStyle(
             text_style=ft.TextStyle(size=tokens.FONT_SM),
@@ -226,7 +225,7 @@ def _usage_header() -> ft.Row:
                 color=ft.Colors.ON_SURFACE_VARIANT,
             ),
             ft.Text(
-                "Compute Usage",
+                "计算单元用量",
                 size=tokens.FONT_MD,
                 weight=ft.FontWeight.W_500,
                 expand=True,
@@ -380,9 +379,9 @@ def build_account_section(page: ft.Page, state, services) -> ft.Column:
     )
     auth_status_color = AppColors.SUCCESS if state.is_authenticated else AppColors.ERROR
     auth_status_text = (
-        f"Signed in as {state.auth_email}"
+        f"已登录: {state.auth_email}"
         if state.is_authenticated
-        else "Not signed in"
+        else "未登录"
     )
 
     # ── Handlers ──────────────────────────────────────────────────────────────
@@ -405,14 +404,14 @@ def build_account_section(page: ft.Page, state, services) -> ft.Column:
 
         page.show_dialog(
             ft.AlertDialog(
-                title=ft.Text("Re-Authenticate?", weight=ft.FontWeight.BOLD),
+                title=ft.Text("重新认证?", weight=ft.FontWeight.BOLD),
                 content=ft.Text(
-                    "This will clear your stored Google Colab credentials and return you to the onboarding screen. Do you want to continue?"
+                    "此操作将清除已保存的 Google Colab 登录凭据并返回引导页，是否继续?"
                 ),
                 actions=[
-                    ft.TextButton("Cancel", on_click=_close_confirm),
+                    ft.TextButton("取消", on_click=_close_confirm),
                     ft.FilledButton(
-                        "Continue",
+                        "继续",
                         on_click=lambda ev: page.run_task(_confirm_reauth),
                     ),
                 ],
@@ -428,19 +427,19 @@ def build_account_section(page: ft.Page, state, services) -> ft.Column:
 
         if result.get("authenticated"):
             msg = (
-                f"Email: {result.get('email', 'unknown')}\n"
-                f"Expires: {result.get('expires_in', 'unknown')}\n"
-                f"Method: {result.get('auth_method', state.auth_method)}"
+                f"邮箱: {result.get('email', '未知')}\n"
+                f"有效期: {result.get('expires_in', '未知')}\n"
+                f"方式: {result.get('auth_method', state.auth_method)}"
             )
         else:
-            msg = "Not authenticated"
+            msg = "尚未登录认证"
 
         def _close_info(e=None):
             page.pop_dialog()
 
         page.show_dialog(
             ft.AlertDialog(
-                title=ft.Text("Who Am I"),
+                title=ft.Text("当前账号信息"),
                 content=ft.Text(msg, selectable=True),
                 actions=[ft.TextButton("OK", on_click=_close_info)],
             )
@@ -502,7 +501,7 @@ def build_account_section(page: ft.Page, state, services) -> ft.Column:
 
     return ft.Column(
         controls=[
-            section_header("AUTHENTICATION"),
+            section_header("账号认证"),
             glass_card(
                 ft.Column(
                     controls=[
@@ -535,7 +534,7 @@ def build_account_section(page: ft.Page, state, services) -> ft.Column:
                                 ft.Column(
                                     controls=[
                                         ft.Text(
-                                            "Auth Method",
+                                            "认证方式",
                                             size=tokens.FONT_MD,
                                             weight=ft.FontWeight.W_500,
                                         ),
@@ -565,7 +564,7 @@ def build_account_section(page: ft.Page, state, services) -> ft.Column:
                                     expand=True,
                                 ),
                                 ft.OutlinedButton(
-                                    "Who Am I",
+                                    "账号信息",
                                     icon=ft.Icons.PERSON_SEARCH_ROUNDED,
                                     on_click=lambda e: page.run_task(_on_whoami, e),
                                     expand=True,
@@ -583,7 +582,7 @@ def build_account_section(page: ft.Page, state, services) -> ft.Column:
                     tokens.SPACE_XS,
                 ),
             ),
-            section_header("USAGE"),
+            section_header("资源用量"),
             usage_card,
         ],
         spacing=0,

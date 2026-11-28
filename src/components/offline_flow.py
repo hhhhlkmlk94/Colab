@@ -14,10 +14,9 @@ from core.theme import AppColors
 
 def OfflineFlow(
     on_retry,
-    title: str = "No internet connection",
+    title: str = "无网络连接",
     message: str = (
-        "Check your network and try again.\n"
-        "You need a connection to sign in and manage sessions."
+        "请检查您的网络设置后重试。\n需要网络连接才能登录并管理会话。"
     ),
 ) -> Control:
     """Centered offline card with a single Retry button."""
@@ -48,7 +47,7 @@ def OfflineFlow(
                 ),
                 ft.Container(height=tokens.SPACE_XL),
                 ft.FilledButton(
-                    content=ft.Text("Retry Connection"),
+                    content=ft.Text("重试连接"),
                     icon=ft.Icons.REFRESH_ROUNDED,
                     on_click=on_retry,
                 ),

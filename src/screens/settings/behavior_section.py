@@ -26,7 +26,7 @@ def build_behavior_section(page: ft.Page, state, services) -> ft.Column:
 
     return ft.Column(
         controls=[
-            section_header("SESSION BEHAVIOR"),
+            section_header("会话行为"),
             glass_card(
                 ft.Column(
                     controls=[
@@ -35,14 +35,12 @@ def build_behavior_section(page: ft.Page, state, services) -> ft.Column:
                                 ft.Column(
                                     controls=[
                                         ft.Text(
-                                            "Auto-stop sessions on exit",
+                                            "退出应用时自动停止会话",
                                             size=tokens.FONT_MD,
                                             weight=ft.FontWeight.W_500,
                                         ),
                                         tip_text(
-                                            "Stop sessions only when you close the "
-                                            "app. A temporary connection drop never "
-                                            "stops them. Off by default."
+                                            "仅在主动关闭应用时停止会话，临时断网不会触发停止（默认关闭）。"
                                         ),
                                     ],
                                     spacing=tokens.SPACE_XXS,
@@ -60,7 +58,7 @@ def build_behavior_section(page: ft.Page, state, services) -> ft.Column:
                         ft.Divider(height=tokens.SPACE_SM),
                         ft.TextField(
                             value=state.drive_mount_path,
-                            label="Drive Mount Path",
+                            label="云盘挂载路径",
                             prefix_icon=ft.Icons.ADD_TO_DRIVE_ROUNDED,
                             border=ft.OutlineInputBorder(
                                 border_radius=tokens.RADIUS_MD

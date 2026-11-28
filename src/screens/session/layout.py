@@ -43,11 +43,11 @@ def build_action_row(
     return ft.Container(
         content=ft.Row(
             controls=[
-                build_action_chip(ft.Icons.FOLDER_ROUNDED, "Files", on_files),
+                build_action_chip(ft.Icons.FOLDER_ROUNDED, "文件", on_files),
                 build_action_chip(
-                    ft.Icons.ADD_TO_DRIVE_ROUNDED, "Mount Drive", on_mount_drive
+                    ft.Icons.ADD_TO_DRIVE_ROUNDED, "挂载云盘", on_mount_drive
                 ),
-                build_action_chip(ft.Icons.SECURITY_ROUNDED, "Auth GCP", on_auth_gcp),
+                build_action_chip(ft.Icons.SECURITY_ROUNDED, "GCP 认证", on_auth_gcp),
                 build_action_chip(
                     ft.Icons.OPEN_IN_BROWSER_ROUNDED,
                     constants.LBL_OPEN_BROWSER,
@@ -56,16 +56,16 @@ def build_action_row(
                 ),
                 build_action_chip(
                     ft.Icons.TERMINAL_ROUNDED,
-                    "Terminal",
+                    "终端",
                     on_terminal,
                     AppColors.BADGE_GPU,
                 ),
-                build_action_chip(ft.Icons.HISTORY_ROUNDED, "Logs", on_view_logs),
+                build_action_chip(ft.Icons.HISTORY_ROUNDED, "日志", on_view_logs),
                 *(
                     [
                         build_action_chip(
                             ft.Icons.TUNE_ROUNDED,
-                            "Env",
+                            "环境变量",
                             on_env,
                             AppColors.BADGE_TPU,
                         )
@@ -75,13 +75,13 @@ def build_action_row(
                 ),
                 build_action_chip(
                     ft.Icons.REFRESH_ROUNDED,
-                    "Restart",
+                    "重启",
                     on_restart,
                     AppColors.WARNING,
                 ),
                 build_action_chip(
                     ft.Icons.STOP_CIRCLE_ROUNDED,
-                    "Stop",
+                    "停止",
                     on_stop,
                     AppColors.ERROR,
                 ),
@@ -144,8 +144,8 @@ def build_tab_switcher(active_tab: int, on_switch) -> ft.Container:
         ),
         content=ft.Row(
             controls=[
-                _segment(0, "Notebook", ft.Icons.EDIT_NOTE_ROUNDED),
-                _segment(1, "Terminal", ft.Icons.TERMINAL_ROUNDED),
+                _segment(0, "笔记本", ft.Icons.EDIT_NOTE_ROUNDED),
+                _segment(1, "终端", ft.Icons.TERMINAL_ROUNDED),
             ],
             spacing=tokens.SPACE_XXS,
             tight=True,

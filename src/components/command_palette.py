@@ -69,7 +69,7 @@ def open_command_palette(page: ft.Page, commands: list) -> None:
                 # A palette entry must never be able to take the shell down.
                 from core.notifications import show_notification
 
-                show_notification(page, "That action failed.", is_error=True)
+                show_notification(page, "操作执行失败。", is_error=True)
 
     def _paint(query: str = ""):
         shown = _filter(query)
@@ -78,7 +78,7 @@ def open_command_palette(page: ft.Page, commands: list) -> None:
             controls.append(
                 ft.Container(
                     content=ft.Text(
-                        "No matching command",
+                        "无匹配的命令",
                         size=tokens.FONT_SM,
                         color=ft.Colors.ON_SURFACE_VARIANT,
                     ),
@@ -171,7 +171,7 @@ def open_command_palette(page: ft.Page, commands: list) -> None:
     field = ft.TextField(
         autofocus=True,
         dense=True,
-        hint_text="Type a command",
+        hint_text="输入命令关键词",
         border=ft.OutlineInputBorder(border_radius=tokens.RADIUS_LG),
         on_change=lambda e: (selected.__setitem__(0, 0), _paint(e.control.value or "")),
     )
@@ -194,12 +194,12 @@ def open_command_palette(page: ft.Page, commands: list) -> None:
             title=ft.Row(
                 [
                     ft.Icon(ft.Icons.KEYBOARD_COMMAND_KEY_ROUNDED, size=tokens.ICON_SM),
-                    ft.Text("Commands"),
+                    ft.Text("快捷命令"),
                 ],
                 spacing=tokens.SPACE_SM,
             ),
             content=ft.Container(content=body, width=_WIDTH, height=_HEIGHT),
-            actions=[ft.TextButton("Close", on_click=lambda e: page.pop_dialog())],
+            actions=[ft.TextButton("关闭", on_click=lambda e: page.pop_dialog())],
             actions_alignment=ft.MainAxisAlignment.END,
         )
     )

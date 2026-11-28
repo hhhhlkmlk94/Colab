@@ -4,7 +4,6 @@ import logging
 
 import flet as ft
 
-from components.banner_ad import pooled_banner_ad
 from components.brand_header import build_brand_header
 from components.new_session_sheet import show_new_session_sheet
 from components.session_card import build_session_card
@@ -42,12 +41,11 @@ def HomeScreen() -> ft.Control:
             state.active_sessions = []
             set_sessions([])
             set_sessions_error(
-                "Could not verify Colab sessions. Saved runtimes are not shown as "
-                "active until Colab confirms they are available."
+                "无法验证 Colab 会话状态，在 Colab 确认可用前不会显示已保存的运行时。"
             )
         except Exception:
             logger.exception("Failed to load active sessions")
-            set_sessions_error("Could not load Colab sessions. Try again.")
+            set_sessions_error("无法加载 Colab 会话列表，请重试。")
         finally:
             set_loading(False)
 
@@ -77,7 +75,7 @@ def HomeScreen() -> ft.Control:
             page=page,
             state=state,
             colab_service=services.colab,
-            ad_service=services.ad_service,
+            ad_service=None,
             on_session_created=lambda name: controller.open_session(name, mode),
             snack_func=controller.show_snack,
             mode=mode,
@@ -95,7 +93,7 @@ def HomeScreen() -> ft.Control:
                     size=tokens.ICON_SM,
                 ),
                 ft.Text(
-                    "You're offline. Some features may be unavailable.",
+                    "当前处于离线状态，部分功能可能不可用。",
                     size=tokens.FONT_XS,
                     color=ft.Colors.ON_ERROR_CONTAINER,
                     expand=True,
@@ -125,9 +123,9 @@ def HomeScreen() -> ft.Control:
                     else AppColors.WARNING,
                 ),
                 ft.Text(
-                    f"Signed in as {state.auth_email}"
+                    f"已登录: {state.auth_email}"
                     if state.is_authenticated
-                    else "Not signed in",
+                    else "未登录",
                     size=tokens.FONT_XS,
                     color=ft.Colors.ON_SURFACE_VARIANT,
                 ),
@@ -163,16 +161,16 @@ def HomeScreen() -> ft.Control:
                         color=ft.Colors.ON_SURFACE_VARIANT,
                     ),
                     ft.Text(
-                        "Could not verify sessions"
+                        "无法验证会话状态"
                         if sessions_error
-                        else "No active sessions",
+                        else "暂无运行中的会话",
                         size=tokens.FONT_MD,
                         color=ft.Colors.ON_SURFACE_VARIANT,
                         weight=ft.FontWeight.W_500,
                     ),
                     ft.Text(
                         sessions_error
-                        or "Tap New Notebook, Terminal, or Files to create one.",
+                        or "点击新建笔记本、终端或文件即可开始。",
                         size=tokens.FONT_XS,
                         color=ft.Colors.ON_SURFACE_VARIANT,
                         text_align=ft.TextAlign.CENTER,
@@ -200,33 +198,33 @@ def HomeScreen() -> ft.Control:
         content=ft.Column(
             controls=[
                 ft.Text(
-                    "What ColabShell Can Do",
+                    "ColabShell 功能概览",
                     size=tokens.FONT_MD,
                     weight=ft.FontWeight.W_600,
                 ),
                 ft.Container(height=tokens.SPACE_SM),
                 feature_card(
                     ft.Icons.MENU_BOOK_ROUNDED,
-                    "Interactive Jupyter Notebooks",
-                    "Open and run .ipynb notebooks, execute code cell by cell, and view rich Markdown and outputs.",
+                    "交互式 Jupyter 笔记本",
+                    "打开并运行 .ipynb 笔记本，逐单元执行代码并查看富文本与输出。",
                     AppColors.BADGE_GPU,
                 ),
                 feature_card(
                     ft.Icons.TERMINAL_ROUNDED,
-                    "Full Interactive Terminal",
-                    "Real-time bash shell access to your cloud runtime with live stdin/stdout streaming.",
+                    "完整交互式终端",
+                    "实时接入云端运行时的 bash shell，支持标准输入输出流。",
                     AppColors.BADGE_TPU,
                 ),
                 feature_card(
                     ft.Icons.MEMORY_ROUNDED,
-                    "Free Hardware Accelerators",
-                    "Harness Google Colab's free CPU, T4 GPU, and TPU v5e1/v6e1 runtimes for heavy computation.",
+                    "免费硬件加速器",
+                    "利用 Google Colab 免费 CPU、T4 GPU 与 TPU v5e1/v6e1 进行计算任务。",
                     ft.Colors.PRIMARY,
                 ),
                 feature_card(
                     ft.Icons.FOLDER_SPECIAL_ROUNDED,
-                    "Cloud File Explorer",
-                    "Browse, upload, download, and manage remote workspace files in your Colab container.",
+                    "云端文件管理器",
+                    "浏览、上传、下载并管理 Colab 容器中的远程工作区文件。",
                     AppColors.SUCCESS,
                 ),
             ],
@@ -245,25 +243,25 @@ def HomeScreen() -> ft.Control:
         content=ft.Column(
             controls=[
                 ft.Text(
-                    "How It Works",
+                    "使用流程",
                     size=tokens.FONT_MD,
                     weight=ft.FontWeight.W_600,
                 ),
                 ft.Container(height=tokens.SPACE_SM),
                 step_row(
                     "1",
-                    "Sign In",
-                    "Authenticate securely with your Google account",
+                    "登录账号",
+                    "使用您的 Google 账号安全授权登录",
                 ),
                 step_row(
                     "2",
-                    "Create Session",
-                    "Start a workspace session and select your hardware",
+                    "创建会话",
+                    "启动云端工作区会话并选择所需硬件",
                 ),
                 step_row(
                     "3",
-                    "Start Coding",
-                    "Navigate to Notebooks or Terminal from the bottom bar",
+                    "开始编写",
+                    "通过底部导航切换至笔记本或终端",
                 ),
             ],
             spacing=tokens.SPACE_MD,
@@ -331,7 +329,7 @@ def HomeScreen() -> ft.Control:
                         ft.IconButton(
                             icon=ft.Icons.REFRESH_ROUNDED,
                             icon_size=tokens.ICON_SM,
-                            tooltip="Refresh",
+                            tooltip="刷新",
                             on_click=lambda e: page.run_task(_load_sessions),
                         ),
                     ],
@@ -348,9 +346,7 @@ def HomeScreen() -> ft.Control:
                     tokens.SPACE_LG, 0, tokens.SPACE_LG, tokens.SPACE_LG
                 ),
             ),
-            pooled_banner_ad("home-1", page),
             features_section,
-            pooled_banner_ad("home-2", page),
             how_it_works,
             ft.Container(height=tokens.ICON_XXXL),
         ],

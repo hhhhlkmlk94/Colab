@@ -68,7 +68,6 @@ from core.state import state
 from core.stdin_hook import setup_global_stdin_hook
 from core.storage_patch import _memory_log_handler
 from core.theme import AppTheme
-from services.ad_service import AdService
 from services.colab import ColabService
 from services.storage_service import StorageService
 from services.update_service import UpdateService
@@ -119,7 +118,6 @@ class AppController:
     def __init__(self, page: ft.Page):
         self.page = page
         self.storage: StorageService | None = None
-        self.ad_service: AdService | None = None
         self.colab_service: ColabService | None = None
         self.update_service: UpdateService | None = None
         # Created HERE, not in setup: Android fires connectivity events while
@@ -267,16 +265,7 @@ class AppController:
         connectivity.on_change = _on_connectivity_change
 
         self.storage = StorageService(page)
-        self.ad_service = AdService(page)
-        state.ad_service = self.ad_service
-        # ColabService exists BEFORE the first await: a connectivity event
-        # dispatched during gather_consent runs _bootstrap_state, which reads
-        # self.colab_service. Constructing it after that await was the second
-        # half of the boot race — the verifier caught the None-attribute
-        # misfire that misreported offline and flipped app_ready early.
         self.colab_service = ColabService()
-        await self.ad_service.gather_consent()
-        page.run_task(self.ad_service.preload_interstitial)
 
         # Wakelock: keep the screen on while the app is foregrounded with an
         # active session (ft.Wakelock service).
@@ -472,17 +461,9 @@ class AppController:
                 _navigate(f"/terminal?session={encoded}")
             else:
                 _navigate(f"/session?session={encoded}")
-            # Interstitial at the natural break AFTER the session opens
-            # (proot-distro's open_session rule): the action completes first,
-            # the ad follows, and the 60s global gap in AdService keeps it
-            # from ever firing twice in a row.
-            if getattr(self, "ad_service", None) is not None:
-                page.run_task(self.ad_service.show_interstitial)
 
         def _close_session():
             _navigate("/home")
-            if getattr(self, "ad_service", None) is not None:
-                page.run_task(self.ad_service.show_interstitial)
 
         def _open_history(session_name: str = ""):
             if session_name:
@@ -498,7 +479,7 @@ class AppController:
                 page=page,
                 state=state,
                 colab_service=self.colab_service,
-                ad_service=self.ad_service,
+                ad_service=None,
                 on_session_created=lambda name: _open_session(name, mode),
                 snack_func=_show_snack,
                 mode=mode,
@@ -569,7 +550,6 @@ class AppController:
         services = Services(
             colab=self.colab_service,
             storage=self.storage,
-            ad_service=self.ad_service,
             page=page,
             credits=self.credit_service,
             premium=self.premium_service,

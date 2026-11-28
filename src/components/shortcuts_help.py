@@ -97,7 +97,7 @@ def build_help_button(page: ft.Page, context: str | None = None) -> ft.Control:
     return ft.IconButton(
         icon=ft.Icons.KEYBOARD_OUTLINED,
         icon_size=18,
-        tooltip="Keyboard Shortcuts (F1)",
+        tooltip="键盘快捷键 (F1)",
         on_click=_open,
     )
 
@@ -106,7 +106,7 @@ def open_shortcuts_help(page: ft.Page, context: str = "global") -> None:
     """Show the shortcuts cheat sheet — General plus the active screen's set."""
     page.show_dialog(
         ft.AlertDialog(
-            title=ft.Text("Keyboard Shortcuts", weight=ft.FontWeight.W_700),
+            title=ft.Text("键盘快捷键", weight=ft.FontWeight.W_700),
             content=ft.Container(
                 content=ft.Column(
                     controls=build_help_body(context),
@@ -117,7 +117,7 @@ def open_shortcuts_help(page: ft.Page, context: str = "global") -> None:
                 width=400,
             ),
             actions=[
-                ft.FilledButton("Close", on_click=lambda e: page.pop_dialog()),
+                ft.FilledButton("关闭", on_click=lambda e: page.pop_dialog()),
             ],
         )
     )

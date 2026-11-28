@@ -59,105 +59,105 @@ def _starter_rows():
     # not a tool name — the tool is the model's business, not theirs.
     return [
         # ── sessions ──
-        (ft.Icons.DNS_ROUNDED, "What sessions do I have?", "List my Colab sessions"),
+        (ft.Icons.DNS_ROUNDED, "我有哪些会话?", "List my Colab sessions"),
         (
             ft.Icons.ADD_BOX_ROUNDED,
-            "Create a session",
+            "创建一个新会话",
             "Create a new session named 'my-lab'",
         ),
         # ── running code ──
         (
             ft.Icons.PLAY_ARROW_ROUNDED,
-            "Run code on my session",
+            "在会话中运行代码",
             "Run this and tell me what happened: print(1+1)",
         ),
         (
             ft.Icons.MEMORY_ROUNDED,
-            "What variables are in my kernel?",
+            "内核中有哪些变量?",
             "What variables are in my kernel right now?",
         ),
         (
             ft.Icons.TABLE_CHART_ROUNDED,
-            "Install a package",
+            "安装一个 Python 包",
             "Install pandas and confirm it worked",
         ),
         (
             ft.Icons.RESTART_ALT_ROUNDED,
-            "Restart the kernel",
+            "重启内核",
             "Restart the kernel — my memory is full",
         ),
         # ── the notebook ──
         (
             ft.Icons.DESCRIPTION_ROUNDED,
-            "Explain my notebook",
+            "解释当前笔记本",
             "Read my active notebook and explain what it does, cell by cell",
         ),
         (
             ft.Icons.BUG_REPORT_ROUNDED,
-            "Fix the error",
+            "修复代码报错",
             "Read my active notebook, find the last error, and fix it",
         ),
         (
             ft.Icons.EDIT_NOTE_ROUNDED,
-            "Write a cell for me",
+            "帮我编写一个单元格",
             "Write a cell that loads my data and cleans it",
         ),
         (
             ft.Icons.TAB_ROUNDED,
-            "What notebook tabs are open?",
+            "当前打开了哪些标签页?",
             "List the notebook tabs I have open",
         ),
         (
             ft.Icons.NOTE_ADD_ROUNDED,
-            "Create a new notebook",
+            "新建笔记本标签页",
             "Create a new notebook tab named Starter",
         ),
         (
             ft.Icons.SWAP_HORIZ_ROUNDED,
-            "Switch notebook tab",
+            "切换笔记本标签页",
             "Switch to the notebook tab named nb1",
         ),
         # ── files ──
         (
             ft.Icons.FOLDER_OPEN_ROUNDED,
-            "What files are on my session?",
+            "会话中有哪些文件?",
             "List the files in my session",
         ),
         (
             ft.Icons.DOWNLOAD_ROUNDED,
-            "Read a file for me",
+            "帮我读取文件内容",
             "Read /content/data.csv and show me the first few rows",
         ),
         (
             ft.Icons.UPLOAD_FILE_ROUNDED,
-            "Upload a file to my session",
+            "上传文件到会话",
             "Upload ~/data.csv to my session as /content/data.csv",
         ),
         (
             ft.Icons.TERMINAL_ROUNDED,
-            "Check the terminal",
+            "检查终端输出",
             "Show me the recent terminal output and flag anything concerning",
         ),
         (
             ft.Icons.DELETE_OUTLINE_ROUNDED,
-            "Delete a file",
+            "删除指定文件",
             "Delete /content/old.csv from my session",
         ),
         # ── the account ──
         (
             ft.Icons.SPEED_ROUNDED,
-            "How many compute units are left?",
+            "还剩多少计算单元?",
             "How many compute units do I have left?",
         ),
         (
             ft.Icons.HISTORY_ROUNDED,
-            "What has the session been doing?",
+            "查看会话活动日志",
             "Show me the session activity log",
         ),
         # ── teardown ──
         (
             ft.Icons.POWER_SETTINGS_NEW_ROUNDED,
-            "Stop the session",
+            "停止当前会话",
             "Stop my session when you're done",
         ),
     ]
@@ -195,23 +195,23 @@ _OUTCOME_CAP = 120
 # (chat_agent.py:210-246). The renderer shows these verbatim, so there is no
 # decoration for it to strip back off later.
 _TOOL_LABELS = {
-    "_exec": "Running code",
-    "read_notebook": "Reading the notebook",
-    "read_terminal": "Reading the terminal",
-    "install_package": "Installing a package",
-    "list_variables": "Listing variables",
-    "read_file": "Reading a file",
-    "list_files": "Listing files",
-    "upload_file": "Uploading a file",
-    "write_cells": "Writing cells",
-    "list_notebook_tabs": "Listing notebook tabs",
-    "create_notebook_tab": "Creating a notebook tab",
-    "switch_notebook_tab": "Switching notebook tab",
-    "get_usage": "Checking resource usage",
-    "get_log": "Reading the session log",
-    "restart_kernel": "Restarting the kernel",
-    "stop_session": "Stopping the session",
-    "delete_file": "Deleting a file",
+    "_exec": "正在运行代码",
+    "read_notebook": "正在读取笔记本",
+    "read_terminal": "正在读取终端",
+    "install_package": "正在安装依赖包",
+    "list_variables": "正在列出变量",
+    "read_file": "正在读取文件",
+    "list_files": "正在列出文件",
+    "upload_file": "正在上传文件",
+    "write_cells": "正在写入单元格",
+    "list_notebook_tabs": "正在列出笔记本标签",
+    "create_notebook_tab": "正在新建笔记本标签",
+    "switch_notebook_tab": "正在切换笔记本标签",
+    "get_usage": "正在查询资源用量",
+    "get_log": "正在读取会话日志",
+    "restart_kernel": "正在重启内核",
+    "stop_session": "正在停止会话",
+    "delete_file": "正在删除文件",
 }
 
 
@@ -254,7 +254,7 @@ def _running_step_id(turn: dict | None) -> str:
 
 def _pretty_label(name: str, args: dict | None = None) -> str:
     """The step row's label: a verb phrase, and the thing it acts on when short."""
-    label = _TOOL_LABELS.get(name, f"Running {name}")
+    label = _TOOL_LABELS.get(name, f"正在执行 {name}")
     args = args or {}
     detail = str(args.get("path") or args.get("package") or args.get("target") or "")
     detail = " ".join(detail.split())
@@ -352,7 +352,7 @@ class ChatSession:
         )
 
         self.field = ft.TextField(
-            hint_text="Ask anything",
+            hint_text="随便问点什么",
             expand=True,
             dense=True,
             multiline=True,
@@ -370,7 +370,7 @@ class ChatSession:
         self.send_btn = ft.IconButton(
             icon=ft.Icons.SEND_ROUNDED,
             icon_color=ft.Colors.WHITE,
-            tooltip="Send",
+            tooltip="发送",
             style=ft.ButtonStyle(shape=ft.CircleBorder(), bgcolor=self._brand()),
             on_click=lambda e: self._on_composer_button(),
         )
@@ -399,7 +399,7 @@ class ChatSession:
             border_radius=tokens.RADIUS_PILL,
             bgcolor=ft.Colors.with_opacity(0.1, self._credit_color()),
             ink=True,
-            tooltip="Assistant credits, tap for details",
+            tooltip="助手额度，点击查看详情",
             on_click=lambda e: self._open_wallet(),
         )
 
@@ -419,12 +419,12 @@ class ChatSession:
                         [
                             ft.IconButton(
                                 icon=ft.Icons.ARROW_BACK_ROUNDED,
-                                tooltip="Minimize assistant",
+                                tooltip="最小化助手",
                                 on_click=lambda e: self.close(),
                             ),
                             ft.Icon(_CHAT_ICON, size=20, color=self._brand()),
                             ft.Text(
-                                "Assistant",
+                                "智能助手",
                                 size=tokens.FONT_MD,
                                 weight=ft.FontWeight.W_700,
                                 font_family="Outfit",
@@ -443,7 +443,7 @@ class ChatSession:
                                 icon=ft.Icons.ADD_ROUNDED,
                                 icon_size=18,
                                 icon_color=self._brand(),
-                                tooltip="New chat",
+                                tooltip="新建对话",
                                 style=ft.ButtonStyle(padding=ft.Padding(2, 6, 2, 6)),
                                 on_click=lambda e: self.new_conversation(),
                             ),
@@ -451,7 +451,7 @@ class ChatSession:
                                 icon=ft.Icons.HISTORY_ROUNDED,
                                 icon_size=18,
                                 icon_color=self._brand(),
-                                tooltip="Past chats",
+                                tooltip="历史对话",
                                 style=ft.ButtonStyle(padding=ft.Padding(2, 6, 2, 6)),
                                 on_click=lambda e: self._show_history(),
                             ),
@@ -993,7 +993,7 @@ class ChatSession:
 
     def _set_busy_ui(self, busy: bool) -> None:
         self.send_btn.icon = ft.Icons.STOP_ROUNDED if busy else ft.Icons.SEND_ROUNDED
-        self.send_btn.tooltip = "Stop" if busy else "Send"
+        self.send_btn.tooltip = "停止" if busy else "发送"
         self.send_btn.style = ft.ButtonStyle(
             shape=ft.CircleBorder(),
             bgcolor=ft.Colors.ERROR if busy else self._brand(),
@@ -1049,7 +1049,7 @@ class ChatSession:
         for row in self._current["steps_rows"]:
             if row.get("state") == "running":
                 row["state"] = "error"
-                row["error"] = "did not finish"
+                row["error"] = "未完成"
 
     def _reveal_cell(self, cell_id: str) -> None:
         """Hand an assistant-written cell over to the user.
@@ -1261,11 +1261,11 @@ class ChatSession:
             still_thinking = bool(turn.get("partial")) and not turn.get("text")
             open_ = bool(turn.get("thought_open", still_thinking))
             if still_thinking:
-                header = "Thinking…"
+                header = "正在思考…"
             elif turn.get("thought_seconds"):
-                header = f"Thought for {turn['thought_seconds']}s"
+                header = f"思考用时 {turn['thought_seconds']} 秒"
             else:
-                header = "Thought it through"
+                header = "已完成思考"
             body: list[ft.Control] = []
             if open_:
                 body.append(
@@ -1326,7 +1326,7 @@ class ChatSession:
                     ),
                     border_radius=tokens.RADIUS_MD,
                     ink=True,
-                    tooltip="Tap to expand or collapse",
+                    tooltip="点击展开或收起",
                     on_click=lambda e, t=turn: self._toggle_thought(t),
                 )
             )
@@ -1426,13 +1426,13 @@ class ChatSession:
                             ft.Row(
                                 [
                                     ft.FilledButton(
-                                        "Allow",
+                                        "允许",
                                         on_click=lambda e: self._confirm_decision(
                                             "allow"
                                         ),
                                     ),
                                     ft.OutlinedButton(
-                                        "Deny",
+                                        "拒绝",
                                         on_click=lambda e: self._confirm_decision(
                                             "deny"
                                         ),
@@ -1441,7 +1441,7 @@ class ChatSession:
                                 spacing=tokens.SPACE_SM,
                             ),
                             tip_text(
-                                f"Auto-denies in {APPROVAL_TIMEOUT_SEC // 60} minutes"
+                                f"{APPROVAL_TIMEOUT_SEC // 60} 分钟后自动拒绝"
                             ),
                         ],
                         spacing=tokens.SPACE_SM,
@@ -1480,7 +1480,7 @@ class ChatSession:
                     [
                         ft.ProgressRing(width=12, height=12, stroke_width=2),
                         ft.Text(
-                            "Working…",
+                            "处理中…",
                             size=tokens.FONT_XS,
                             color=ft.Colors.ON_SURFACE_VARIANT,
                         ),
@@ -1490,15 +1490,15 @@ class ChatSession:
             )
 
         if turn.get("error") == "credits":
-            kids.append(_notice("Out of assistant credits.", AppColors.WARNING))
+            kids.append(_notice("助手额度已用完。", AppColors.WARNING))
         elif turn.get("error"):
             message = turn.get("error_message") or (
-                "Assistant unavailable. Everything else still works."
+                "助手暂不可用，其他功能仍可正常使用。"
             )
             kids.append(_notice(message, AppColors.ERROR))
 
         if turn.get("stopped"):
-            kids.append(tip_text("Stopped."))
+            kids.append(tip_text("已停止。"))
 
         # DDGS's related-question pills: after an answer lands, offer the next
         # moves that make sense for what just happened. Derived from the turn
@@ -1524,7 +1524,7 @@ class ChatSession:
                                     ft.Colors.with_opacity(0.3, ft.Colors.PRIMARY),
                                 ),
                                 ink=True,
-                                tooltip="Ask the assistant",
+                                tooltip="询问助手",
                                 on_click=lambda e, qq=q: self.send(qq),
                             )
                             for q in suggestions
@@ -1592,13 +1592,13 @@ class ChatSession:
                 margin=ft.Margin(0, tokens.SPACE_XXXL, 0, tokens.SPACE_SM),
             ),
             ft.Text(
-                "What I can do",
+                "我能为您做些什么",
                 size=tokens.FONT_LG,
                 weight=ft.FontWeight.W_700,
                 text_align=ft.TextAlign.CENTER,
             ),
             tip_text(
-                "I can read your notebooks and terminals, run code, and edit cells."
+                "我可以读取您的笔记本与终端内容、运行代码并编辑单元格。"
             ),
         ]
         for icon, label, prompt in _starter_rows():

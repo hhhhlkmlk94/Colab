@@ -72,8 +72,8 @@ def page_has_ads(page) -> bool:
 def premium_unlocked_message(page) -> str:
     """Platform-honest unlock toast (KTV notifications.py:156)."""
     if page_has_ads(page):
-        return "Premium unlocked. Ads removed."
-    return "Premium unlocked."
+        return "高级版已解锁。"
+    return "高级版已解锁。"
 
 
 def _premium_subtitle(is_premium, claims, has_ads: bool) -> str:
@@ -84,27 +84,25 @@ def _premium_subtitle(is_premium, claims, has_ads: bool) -> str:
     signed token (exp-guarded), so the dates stay truthful offline, and
     its absence marks a lifetime license.
     """
-    pack = f"{DAILY_PREMIUM_CREDITS} assistant credits a day"
+    pack = f"每日 {DAILY_PREMIUM_CREDITS} 助手额度"
     if not is_premium:
-        return f"Remove all ads and unlock {pack}" if has_ads else f"Unlock {pack}"
+        return f"解锁 {pack}"
     base = (
-        f"Ads removed · {DAILY_PREMIUM_CREDITS} credits a day"
-        if has_ads
-        else f"{DAILY_PREMIUM_CREDITS} credits a day"
+        f"每日 {DAILY_PREMIUM_CREDITS} 助手额度"
     )
     paid_through = getattr(claims, "paid_through", None)
     if not paid_through:
-        return f"{base} · thank you!"
+        return f"{base} · 感谢支持!"
     product = str(getattr(claims, "product", "") or "")
-    renewal = {"monthly": "renews monthly", "yearly": "renews yearly"}.get(
-        product, "renews automatically"
+    renewal = {"monthly": "按月续费", "yearly": "按年续费"}.get(
+        product, "自动续费"
     )
     try:
         moment = time.gmtime(int(paid_through) / 1000)
-        label = f"{moment.tm_mday} {_MONTHS[moment.tm_mon - 1]} {moment.tm_year}"
+        label = f"{moment.tm_year}年{moment.tm_mon}月{moment.tm_mday}日"
     except (TypeError, ValueError, OverflowError, OSError):
-        return f"{base} · thank you!"
-    return f"{base} · active until {label} · {renewal}"
+        return f"{base} · 感谢支持!"
+    return f"{base} · 有效期至 {label} · {renewal}"
 
 
 def _row(leading, title: str, subtitle: str, trailing=None) -> ft.Container:
@@ -169,7 +167,7 @@ def build_premium_section(page: ft.Page, state, services) -> ft.Column:
             state.license_products = list(await premium_service.kiri_catalog())
         except Exception:
             logger.debug("License catalog load failed", exc_info=True)
-            state.license_error = "Could not reach the license service."
+            state.license_error = "无法连接授权服务。"
             state.license_busy = False
             return
         state.license_busy = False
@@ -202,19 +200,19 @@ def build_premium_section(page: ft.Page, state, services) -> ft.Column:
         """Email is required by the payment provider and is the only field
         the user has to type."""
         field = ft.TextField(
-            label="Email for your receipt",
+            label="接收凭证的邮箱",
             hint_text="you@example.com",
             keyboard_type=ft.KeyboardType.EMAIL,
             width=320,
         )
         page.show_dialog(
             ft.AlertDialog(
-                title=ft.Text(f"Unlock ColabShell Premium — {product_label}", size=15),
+                title=ft.Text(f"解锁 ColabShell 高级版 — {product_label}", size=15),
                 content=field,
                 actions=[
-                    ft.TextButton("Cancel", on_click=lambda e: page.pop_dialog()),
+                    ft.TextButton("取消", on_click=lambda e: page.pop_dialog()),
                     ft.FilledButton(
-                        "Continue",
+                        "继续",
                         on_click=lambda e: page.run_task(
                             _start_kiri_checkout, product_label, field
                         ),
@@ -226,7 +224,7 @@ def build_premium_section(page: ft.Page, state, services) -> ft.Column:
     async def _start_kiri_checkout(product_id: str, field):
         email = (field.value or "").strip()
         if not email or "@" not in email:
-            show_notification(page, "Enter a valid email address", is_warning=True)
+            show_notification(page, "请输入有效的邮箱地址", is_warning=True)
             return
         page.pop_dialog()
         state.license_busy = True
@@ -239,46 +237,45 @@ def build_premium_section(page: ft.Page, state, services) -> ft.Column:
             if not checkout_url.startswith("https://"):
                 logger.debug("Refused non-https checkout URL")
                 show_notification(
-                    page, "Could not start the payment — try again.", is_warning=True
+                    page, "无法发起支付，请重试。", is_warning=True
                 )
                 return
             await ft.UrlLauncher().launch_url(checkout_url)
             show_notification(
                 page,
-                "Complete the payment. This screen unlocks itself when it lands",
+                "请完成支付，支付到账后将自动解锁",
             )
         except Exception as ex:
             logger.debug("Kiri checkout failed", exc_info=True)
             show_notification(
-                page, str(ex) or "Could not start the payment", is_warning=True
+                page, str(ex) or "无法发起支付", is_warning=True
             )
         finally:
             state.license_busy = False
 
     def _ask_recovery_id(e=None):
         field = ft.TextField(
-            label="Recovery ID",
+            label="恢复码",
             hint_text=recovery_id or "KIRI-L-...",
             width=340,
         )
         page.show_dialog(
             ft.AlertDialog(
-                title=ft.Text("Restore your license", size=15),
+                title=ft.Text("恢复您的授权", size=15),
                 content=ft.Column(
                     [
                         field,
                         ft.Text(
-                            "Your recovery ID is in your receipt email. "
-                            "It is also stored on this device.",
+                            "您的恢复码位于付款收据邮件中，同时也会保存在此设备上。",
                             size=11,
                         ),
                     ],
                     tight=True,
                 ),
                 actions=[
-                    ft.TextButton("Cancel", on_click=lambda e: page.pop_dialog()),
+                    ft.TextButton("取消", on_click=lambda e: page.pop_dialog()),
                     ft.FilledButton(
-                        "Restore",
+                        "恢复",
                         on_click=lambda e: page.run_task(_redeem_kiri, field),
                     ),
                 ],
@@ -288,7 +285,7 @@ def build_premium_section(page: ft.Page, state, services) -> ft.Column:
     async def _redeem_kiri(field):
         code = (field.value or "").strip() or recovery_id
         if not code:
-            show_notification(page, "Enter your recovery ID first.", is_warning=True)
+            show_notification(page, "请先输入您的恢复码。", is_warning=True)
             return
         page.pop_dialog()
         state.license_busy = True
@@ -298,11 +295,11 @@ def build_premium_section(page: ft.Page, state, services) -> ft.Column:
             if bool(getattr(state, "is_premium", False)):
                 show_notification(page, premium_unlocked_message(page))
             else:
-                show_notification(page, f"License status: {status.status}")
+                show_notification(page, f"授权状态: {status.status}")
         except Exception as ex:
             logger.debug("License restore failed", exc_info=True)
             show_notification(
-                page, str(ex) or "Could not restore that license", is_warning=True
+                page, str(ex) or "无法恢复该授权", is_warning=True
             )
         finally:
             state.license_busy = False
@@ -312,10 +309,10 @@ def build_premium_section(page: ft.Page, state, services) -> ft.Column:
             return
         try:
             await ft.Clipboard().set(recovery_id)
-            show_notification(page, "Recovery ID copied")
+            show_notification(page, "恢复码已复制")
         except Exception:
             show_notification(
-                page, "Copy failed — clipboard unavailable on this device", is_warning=True
+                page, "复制失败，当前设备剪贴板不可用", is_warning=True
             )
 
     def _kiri_product_row(product):
@@ -350,12 +347,12 @@ def build_premium_section(page: ft.Page, state, services) -> ft.Column:
                         leading=ft.Icon(
                             ft.Icons.KEY, size=18, color=ft.Colors.PRIMARY
                         ),
-                        title="Your recovery ID",
+                        title="您的恢复码",
                         subtitle=(
-                            recovery_id or "Created when you start a payment"
+                            recovery_id or "发起支付后生成"
                         ),
                         trailing=ft.OutlinedButton(
-                            "Copy",
+                            "复制",
                             on_click=_copy_recovery_id,
                             disabled=not recovery_id,
                         ),
@@ -374,10 +371,10 @@ def build_premium_section(page: ft.Page, state, services) -> ft.Column:
                             size=18,
                             color=AppColors.grey_dim(page),
                         ),
-                        title="Unlock options unavailable",
-                        subtitle=f"{license_error} Tap Retry to try again.",
+                        title="解锁选项暂不可用",
+                        subtitle=f"{license_error} 点击重试。",
                         trailing=ft.OutlinedButton(
-                            "Retry",
+                            "重试",
                             icon=ft.Icons.REFRESH,
                             on_click=_run_guarded(_load_license),
                         ),
@@ -394,8 +391,8 @@ def build_premium_section(page: ft.Page, state, services) -> ft.Column:
                             size=18,
                             color=AppColors.grey_dim(page),
                         ),
-                        title="Loading unlock options",
-                        subtitle="Contacting the license service",
+                        title="正在加载解锁选项",
+                        subtitle="正在连接授权服务",
                         trailing=ft.ProgressRing(
                             width=16, height=16, stroke_width=2
                         ),
@@ -411,7 +408,7 @@ def build_premium_section(page: ft.Page, state, services) -> ft.Column:
                 size=18,
                 color=ft.Colors.PRIMARY if is_premium else ft.Colors.ON_SURFACE_VARIANT,
             ),
-            title="ColabShell Premium",
+            title="ColabShell 高级版",
             subtitle=_premium_subtitle(
                 is_premium,
                 getattr(license_svc, "claims", None),
@@ -430,15 +427,15 @@ def build_premium_section(page: ft.Page, state, services) -> ft.Column:
         *([] if is_premium else kiri_rows),
         _row(
             leading=ft.Icon(ft.Icons.RESTORE, size=18, color=ft.Colors.PRIMARY),
-            title="Restore purchases",
-            subtitle="Re-check ownership (new device / reinstall)",
-            trailing=ft.OutlinedButton("Restore", on_click=_ask_recovery_id),
+            title="恢复购买",
+            subtitle="重新验证购买权限 (更换设备 / 重装)",
+            trailing=ft.OutlinedButton("恢复", on_click=_ask_recovery_id),
         ),
     ]
 
     return ft.Column(
         controls=[
-            section_header("PREMIUM"),
+            section_header("高级版"),
             glass_card(
                 ft.Column(controls=rows, spacing=0, tight=True),
                 margin=ft.Margin(

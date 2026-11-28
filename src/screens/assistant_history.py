@@ -35,13 +35,13 @@ def show_history_dialog(page: ft.Page, state, services, rows: list[dict]) -> Non
         remaining = [r for r in rows if r.get("id") != cid]
         rows[:] = remaining
         _rerender()
-        show_notification(page, "Chat deleted.")
+        show_notification(page, "对话已删除。")
 
     def _open(cid: str):
         # Load before closing so a failed read cannot leave the chat closed.
         payload = conversations.load_conversation(cid)
         if payload is None:
-            show_notification(page, "Could not open that chat.", is_error=True)
+            show_notification(page, "无法打开该对话。", is_error=True)
             return
         _close()
         session = getattr(page, "_assistant_session", None)
@@ -71,7 +71,7 @@ def show_history_dialog(page: ft.Page, state, services, rows: list[dict]) -> Non
             controls.append(
                 ft.Container(
                     content=ft.Text(
-                        "No saved chats yet.",
+                        "暂无已保存的对话。",
                         size=tokens.FONT_SM,
                         color=ft.Colors.ON_SURFACE_VARIANT,
                     ),
@@ -88,7 +88,7 @@ def show_history_dialog(page: ft.Page, state, services, rows: list[dict]) -> Non
                             ft.Column(
                                 [
                                     ft.Text(
-                                        str(row.get("title") or "New chat"),
+                                        str(row.get("title") or "新对话"),
                                         size=tokens.FONT_SM,
                                         weight=ft.FontWeight.W_600,
                                         max_lines=1,
@@ -107,7 +107,7 @@ def show_history_dialog(page: ft.Page, state, services, rows: list[dict]) -> Non
                             ft.IconButton(
                                 icon=ft.Icons.DELETE_OUTLINE_ROUNDED,
                                 icon_size=tokens.ICON_SM,
-                                tooltip="Delete",
+                                tooltip="删除",
                                 on_click=lambda e, cid=cid: _delete(cid),
                             ),
                         ],
@@ -133,12 +133,12 @@ def show_history_dialog(page: ft.Page, state, services, rows: list[dict]) -> Non
     page.show_dialog(
         ft.AlertDialog(
             modal=True,
-            title=ft.Text("Assistant chats"),
+            title=ft.Text("助手对话记录"),
             content=ft.Container(content=list_column, width=420, height=340),
             actions=[
-                ft.TextButton("Close", on_click=lambda e: _close()),
+                ft.TextButton("关闭", on_click=lambda e: _close()),
                 ft.TextButton(
-                    "New chat",
+                    "新建对话",
                     on_click=lambda e: (
                         _close(),
                         _open_fresh(conversations.new_conversation_id()),

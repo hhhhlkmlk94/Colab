@@ -5,7 +5,6 @@ import os
 
 import flet as ft
 
-from components.banner_ad import pooled_banner_ad
 from components.brand_header import build_brand_header
 from core import tokens
 from core.notifications import show_notification
@@ -91,16 +90,13 @@ def HistoryScreen() -> ft.Control:
 
                 success = await services.colab.export_log(selected_session, path)
                 if success:
-                    _snack(page, f"✅ Exported to {path}")
+                    _snack(page, f"✅ 已导出至 {path}")
                 else:
-                    _snack(page, "❌ Export failed: No events to export", is_error=True)
+                    _snack(page, "❌ 导出失败: 暂无可导出的记录", is_error=True)
             except Exception as ex:
-                _snack(page, f"❌ Export failed: {ex}", is_error=True)
+                _snack(page, f"❌ 导出失败: {ex}", is_error=True)
 
-        if services.ad_service:
-            await services.ad_service.show_rewarded_interstitial(on_close=_do_export)
-        else:
-            await _do_export()
+        await _do_export()
 
     # ── Filter events ─────────────────────────────────────────────────────────
     filtered = [
@@ -203,12 +199,12 @@ def HistoryScreen() -> ft.Control:
                             color=ft.Colors.ON_SURFACE_VARIANT,
                         ),
                         ft.Text(
-                            "No history events",
+                            "暂无历史记录",
                             size=tokens.FONT_MD,
                             color=ft.Colors.ON_SURFACE_VARIANT,
                         ),
                         ft.Text(
-                            "Execute code or manage files to create history",
+                            "运行代码或管理文件后将在此生成记录",
                             size=tokens.FONT_XS,
                             color=ft.Colors.ON_SURFACE_VARIANT,
                         ),
@@ -227,19 +223,15 @@ def HistoryScreen() -> ft.Control:
     return ft.Column(
         controls=[
             build_brand_header(),
-            # Banner at the TOP of the content (files/selector pattern) — the
-            # owner flagged a banner parked at the very bottom as an
-            # afterthought, and there must be exactly one on this screen.
-            pooled_banner_ad("history-1", page),
             ft.Container(
                 content=ft.Column(
                     controls=[
-                        section_header("FILTERS"),
+                        section_header("筛选条件"),
                         glass_card(
                             ft.Column(
                                 controls=[
                                     ft.Dropdown(
-                                        label="Session",
+                                        label="会话",
                                         value=selected_session or None,
                                         options=[
                                             ft.dropdown.Option(n, n) for n in sessions
@@ -254,24 +246,24 @@ def HistoryScreen() -> ft.Control:
                                     ft.Row(
                                         controls=[
                                             ft.Dropdown(
-                                                label="Event Type",
+                                                label="事件类型",
                                                 value=filter_type,
                                                 options=[
                                                     ft.dropdown.Option(
-                                                        "all", "All Events"
+                                                        "all", "全部事件"
                                                     ),
                                                     ft.dropdown.Option(
-                                                        "execution", "Executions"
+                                                        "execution", "代码执行"
                                                     ),
                                                     ft.dropdown.Option(
-                                                        "file_operation", "File Ops"
+                                                        "file_operation", "文件操作"
                                                     ),
                                                     ft.dropdown.Option(
-                                                        "automation", "Automation"
+                                                        "automation", "自动化任务"
                                                     ),
                                                     ft.dropdown.Option(
                                                         "session_created",
-                                                        "Session Created",
+                                                        "创建会话",
                                                     ),
                                                 ],
                                                 border=ft.OutlineInputBorder(
@@ -283,15 +275,15 @@ def HistoryScreen() -> ft.Control:
                                                 expand=True,
                                             ),
                                             ft.Dropdown(
-                                                label="Show",
+                                                label="显示数量",
                                                 value=max_lines,
                                                 options=[
-                                                    ft.dropdown.Option("10", "Last 10"),
-                                                    ft.dropdown.Option("50", "Last 50"),
+                                                    ft.dropdown.Option("10", "最近 10 条"),
+                                                    ft.dropdown.Option("50", "最近 50 条"),
                                                     ft.dropdown.Option(
-                                                        "100", "Last 100"
+                                                        "100", "最近 100 条"
                                                     ),
-                                                    ft.dropdown.Option("all", "All"),
+                                                    ft.dropdown.Option("all", "全部"),
                                                 ],
                                                 border=ft.OutlineInputBorder(
                                                     border_radius=tokens.RADIUS_MD
@@ -306,7 +298,7 @@ def HistoryScreen() -> ft.Control:
                                     ),
                                     ft.OutlinedButton(
                                         content=ft.Text(
-                                            f"Export as .{state.default_log_format or 'ipynb'}"
+                                            f"导出为 .{state.default_log_format or 'ipynb'}"
                                         ),
                                         icon=ft.Icons.DOWNLOAD_ROUNDED,
                                         on_click=lambda e: page.run_task(_on_export, e),
@@ -321,7 +313,7 @@ def HistoryScreen() -> ft.Control:
                 ),
                 padding=ft.Padding(tokens.SPACE_LG, 0, tokens.SPACE_LG, 0),
             ),
-            section_header("EVENTS"),
+            section_header("事件列表"),
             ft.Container(
                 content=_build_event_list(),
                 expand=True,

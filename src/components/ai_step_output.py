@@ -143,7 +143,7 @@ def build_ai_step_output(
             ft.IconButton(
                 ft.Icons.COPY_ALL_ROUNDED,
                 icon_size=tokens.ICON_SM,
-                tooltip="Copy Output",
+                tooltip="复制输出",
                 on_click=lambda e: page.run_task(_copy_output, e),
             )
         )

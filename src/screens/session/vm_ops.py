@@ -29,7 +29,7 @@ async def on_mount_drive(
     stdin_hook=None,
 ):
     dialog = ft.AlertDialog(
-        title=ft.Text("Mounting Google Drive..."),
+        title=ft.Text("正在挂载 Google 云盘..."),
         content=ft.Column(
             [
                 ft.Row(
@@ -40,7 +40,7 @@ async def on_mount_drive(
                             stroke_width=3,
                         ),
                         ft.Text(
-                            "Initiating mount on virtual machine...",
+                            "正在虚拟机上初始化挂载...",
                             size=tokens.FONT_SM,
                             weight=ft.FontWeight.W_500,
                         ),
@@ -48,7 +48,7 @@ async def on_mount_drive(
                     spacing=tokens.SPACE_MD,
                 ),
                 ft.Text(
-                    "Please wait while Colab checks or mounts your Google Drive...",
+                    "请稍候，Colab 正在检查或挂载您的 Google 云盘...",
                     size=tokens.FONT_XS,
                     color=ft.Colors.ON_SURFACE_VARIANT,
                 ),
@@ -56,7 +56,7 @@ async def on_mount_drive(
             tight=True,
             spacing=tokens.SPACE_SM,
         ),
-        actions=[ft.TextButton("Cancel", on_click=lambda e: _close_active_auth(page))],
+        actions=[ft.TextButton("取消", on_click=lambda e: _close_active_auth(page))],
         modal=True,
     )
     page.show_dialog(dialog)
@@ -79,10 +79,10 @@ async def on_mount_drive(
         )
         if not ok:
             raise RuntimeError(
-                "Drive mount did not complete. Check authorization and retry."
+                "云盘挂载未完成，请检查授权后重试。"
             )
         if dialog.open:
-            dialog.title = ft.Text("Success")
+            dialog.title = ft.Text("操作成功")
             dialog.content = ft.Row(
                 [
                     ft.Icon(
@@ -91,7 +91,7 @@ async def on_mount_drive(
                         size=tokens.ICON_LG,
                     ),
                     ft.Text(
-                        f"Drive mounted at {state.drive_mount_path}",
+                        f"云盘已挂载至 {state.drive_mount_path}",
                         size=tokens.FONT_SM,
                         weight=ft.FontWeight.BOLD,
                     ),
@@ -99,7 +99,7 @@ async def on_mount_drive(
                 spacing=tokens.SPACE_SM,
             )
             dialog.actions = [
-                ft.FilledButton("Done", on_click=lambda e: _close_active_auth(page))
+                ft.FilledButton("完成", on_click=lambda e: _close_active_auth(page))
             ]
             dialog.update()
 
@@ -111,7 +111,7 @@ async def on_mount_drive(
     except Exception as ex:
         logger.exception("Mount Drive failed")
         if dialog.open:
-            dialog.title = ft.Text("Failed")
+            dialog.title = ft.Text("操作失败")
             dialog.content = ft.Row(
                 [
                     ft.Icon(
@@ -119,12 +119,12 @@ async def on_mount_drive(
                         color=AppColors.ERROR,
                         size=tokens.ICON_LG,
                     ),
-                    ft.Text(f"Error: {ex}", size=tokens.FONT_SM),
+                    ft.Text(f"错误: {ex}", size=tokens.FONT_SM),
                 ],
                 spacing=tokens.SPACE_SM,
             )
             dialog.actions = [
-                ft.FilledButton("Close", on_click=lambda e: _close_active_auth(page))
+                ft.FilledButton("关闭", on_click=lambda e: _close_active_auth(page))
             ]
             dialog.update()
 
@@ -138,7 +138,7 @@ async def on_auth_gcp(
     stdin_hook=None,
 ):
     dialog = ft.AlertDialog(
-        title=ft.Text("Authenticating GCP..."),
+        title=ft.Text("正在进行 GCP 认证..."),
         content=ft.Column(
             [
                 ft.Row(
@@ -149,7 +149,7 @@ async def on_auth_gcp(
                             stroke_width=3,
                         ),
                         ft.Text(
-                            "Initiating GCP auth on virtual machine...",
+                            "正在虚拟机上发起 GCP 认证...",
                             size=tokens.FONT_SM,
                             weight=ft.FontWeight.W_500,
                         ),
@@ -157,7 +157,7 @@ async def on_auth_gcp(
                     spacing=tokens.SPACE_MD,
                 ),
                 ft.Text(
-                    "Please wait while Colab checks or sets up your credentials...",
+                    "请稍候，Colab 正在检查或配置您的凭据...",
                     size=tokens.FONT_XS,
                     color=ft.Colors.ON_SURFACE_VARIANT,
                 ),
@@ -165,7 +165,7 @@ async def on_auth_gcp(
             tight=True,
             spacing=tokens.SPACE_SM,
         ),
-        actions=[ft.TextButton("Cancel", on_click=lambda e: _close_active_auth(page))],
+        actions=[ft.TextButton("取消", on_click=lambda e: _close_active_auth(page))],
         modal=True,
     )
     page.show_dialog(dialog)
@@ -186,9 +186,9 @@ async def on_auth_gcp(
             stdin_hook=stdin_hook,
         )
         if not ok:
-            raise RuntimeError("GCP authentication did not complete. Retry.")
+            raise RuntimeError("GCP 认证未完成，请重试。")
         if dialog.open:
-            dialog.title = ft.Text("Success")
+            dialog.title = ft.Text("操作成功")
             dialog.content = ft.Row(
                 [
                     ft.Icon(
@@ -197,7 +197,7 @@ async def on_auth_gcp(
                         size=tokens.ICON_LG,
                     ),
                     ft.Text(
-                        "GCP authenticated successfully on VM",
+                        "虚拟机 GCP 认证成功",
                         size=tokens.FONT_SM,
                         weight=ft.FontWeight.BOLD,
                     ),
@@ -205,7 +205,7 @@ async def on_auth_gcp(
                 spacing=tokens.SPACE_SM,
             )
             dialog.actions = [
-                ft.FilledButton("Done", on_click=lambda e: _close_active_auth(page))
+                ft.FilledButton("完成", on_click=lambda e: _close_active_auth(page))
             ]
             dialog.update()
 
@@ -217,7 +217,7 @@ async def on_auth_gcp(
     except Exception as ex:
         logger.exception("Auth GCP failed")
         if dialog.open:
-            dialog.title = ft.Text("Failed")
+            dialog.title = ft.Text("操作失败")
             dialog.content = ft.Row(
                 [
                     ft.Icon(
@@ -225,11 +225,11 @@ async def on_auth_gcp(
                         color=AppColors.ERROR,
                         size=tokens.ICON_LG,
                     ),
-                    ft.Text(f"Error: {ex}", size=tokens.FONT_SM),
+                    ft.Text(f"错误: {ex}", size=tokens.FONT_SM),
                 ],
                 spacing=tokens.SPACE_SM,
             )
             dialog.actions = [
-                ft.FilledButton("Close", on_click=lambda e: _close_active_auth(page))
+                ft.FilledButton("关闭", on_click=lambda e: _close_active_auth(page))
             ]
             dialog.update()

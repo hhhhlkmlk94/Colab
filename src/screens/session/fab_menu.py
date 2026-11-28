@@ -73,13 +73,13 @@ def build_session_fab(
         ts = term_settings or {}
         menu_items.extend(
             [
-                _item("New Terminal", ft.Icons.ADD_ROUNDED, on_new_terminal),
-                _item("Copy Selection", ft.Icons.COPY_ALL_ROUNDED, on_copy),
-                _item("Copy Full Output", ft.Icons.COPY_ALL_ROUNDED, on_copy_all),
-                _item("Paste", ft.Icons.CONTENT_PASTE_ROUNDED, on_paste),
-                _item("Clear Terminal", ft.Icons.CLEAR_ALL_ROUNDED, on_clear_terminal),
+                _item("新建终端", ft.Icons.ADD_ROUNDED, on_new_terminal),
+                _item("复制选中内容", ft.Icons.COPY_ALL_ROUNDED, on_copy),
+                _item("复制全部输出", ft.Icons.COPY_ALL_ROUNDED, on_copy_all),
+                _item("粘贴", ft.Icons.CONTENT_PASTE_ROUNDED, on_paste),
+                _item("清空终端", ft.Icons.CLEAR_ALL_ROUNDED, on_clear_terminal),
                 ft.PopupMenuItem(),
-                _header("Theme Presets"),
+                _header("终端配色"),
                 _item(
                     "Dracula",
                     ft.Icons.DARK_MODE_ROUNDED,
@@ -107,24 +107,24 @@ def build_session_fab(
                     ts.get("theme") == "Colab Light",
                 ),
                 ft.PopupMenuItem(),
-                _header("Font Size / Zoom"),
-                _item("Zoom In", ft.Icons.ADD_ROUNDED, on_term_zoom_in),
-                _item("Zoom Out", ft.Icons.REMOVE_ROUNDED, on_term_zoom_out),
+                _header("字体缩放"),
+                _item("放大", ft.Icons.ADD_ROUNDED, on_term_zoom_in),
+                _item("缩小", ft.Icons.REMOVE_ROUNDED, on_term_zoom_out),
                 _item(
-                    f"Reset Zoom ({int(ts.get('zoom', 11))}px)",
+                    f"重置缩放 ({int(ts.get('zoom', 11))}px)",
                     ft.Icons.FIT_SCREEN_ROUNDED,
                     on_term_zoom_reset,
                 ),
                 ft.PopupMenuItem(),
-                _header("Toggle Options"),
+                _header("开关选项"),
                 _item(
-                    "Cursor Blink",
+                    "光标闪烁",
                     ft.Icons.VISIBILITY_ROUNDED,
                     on_term_toggle_blink,
                     ts.get("blink", True),
                 ),
                 _item(
-                    "Search Bar",
+                    "搜索栏",
                     ft.Icons.SEARCH_ROUNDED,
                     on_term_toggle_search,
                     ts.get("search", False),
@@ -135,19 +135,19 @@ def build_session_fab(
         # Import is always available — you can import a notebook into an empty
         # one. Export and Clear All are only meaningful once cells exist.
         menu_items.append(
-            _item("Import .ipynb / .py", ft.Icons.UPLOAD_FILE_ROUNDED, on_import_ipynb)
+            _item("导入 .ipynb / .py", ft.Icons.UPLOAD_FILE_ROUNDED, on_import_ipynb)
         )
         menu_items.append(
-            _item("Rename Notebook", ft.Icons.EDIT_ROUNDED, on_rename_notebook)
+            _item("重命名笔记本", ft.Icons.EDIT_ROUNDED, on_rename_notebook)
         )
         if has_cells:
             menu_items.extend(
                 [
                     _item(
-                        "Export Notebook…", ft.Icons.DOWNLOAD_ROUNDED, on_export_ipynb
+                        "导出笔记本…", ft.Icons.DOWNLOAD_ROUNDED, on_export_ipynb
                     ),
                     _item(
-                        "Clear All Outputs",
+                        "清空所有输出",
                         ft.Icons.DELETE_SWEEP_ROUNDED,
                         on_clear_all,
                     ),
@@ -155,20 +155,20 @@ def build_session_fab(
             )
         menu_items.extend(
             [
-                _item("Mount Drive", ft.Icons.ADD_TO_DRIVE_ROUNDED, on_mount_drive),
-                _item("Auth GCP", ft.Icons.SECURITY_ROUNDED, on_auth_gcp),
+                _item("挂载云盘", ft.Icons.ADD_TO_DRIVE_ROUNDED, on_mount_drive),
+                _item("GCP 认证", ft.Icons.SECURITY_ROUNDED, on_auth_gcp),
                 _item(
-                    "Open in Browser", ft.Icons.OPEN_IN_BROWSER_ROUNDED, on_open_browser
+                    "在浏览器中打开", ft.Icons.OPEN_IN_BROWSER_ROUNDED, on_open_browser
                 ),
-                _item("View Logs", ft.Icons.HISTORY_ROUNDED, on_view_logs),
+                _item("查看日志", ft.Icons.HISTORY_ROUNDED, on_view_logs),
             ]
         )
 
-    menu_items.append(_item("Manage Files", ft.Icons.FOLDER_ROUNDED, on_manage_files))
+    menu_items.append(_item("管理文件", ft.Icons.FOLDER_ROUNDED, on_manage_files))
     menu_items.extend(
         [
-            _item("Restart Kernel", ft.Icons.REFRESH_ROUNDED, on_restart),
-            _item("Stop Session", ft.Icons.STOP_CIRCLE_ROUNDED, on_stop),
+            _item("重启内核", ft.Icons.REFRESH_ROUNDED, on_restart),
+            _item("停止会话", ft.Icons.STOP_CIRCLE_ROUNDED, on_stop),
         ]
     )
 
@@ -178,7 +178,7 @@ def build_session_fab(
     if mode == "terminal" and on_ai_explain:
         ai.append(
             _item(
-                "Explain Terminal with AI",
+                "用 AI 解释终端",
                 ft.Icons.AUTO_AWESOME_OUTLINED,
                 on_ai_explain,
             )
@@ -186,12 +186,12 @@ def build_session_fab(
     elif mode != "terminal" and on_ai_explain_cell:
         ai.append(
             _item(
-                "Ask AI about this cell",
+                "向 AI 询问此单元格",
                 ft.Icons.AUTO_AWESOME_OUTLINED,
                 on_ai_explain_cell,
             )
         )
-    ai.append(_item("Open Assistant", tokens.ASSISTANT_ICON, on_open_assistant))
+    ai.append(_item("打开智能助手", tokens.ASSISTANT_ICON, on_open_assistant))
     if any(ai):
         menu_items.append(ft.PopupMenuItem())
         menu_items.extend(ai)
@@ -205,5 +205,5 @@ def build_session_fab(
         ),
         bgcolor=ft.Colors.PRIMARY,
         mini=True,
-        tooltip="Session actions",
+        tooltip="会话操作",
     )

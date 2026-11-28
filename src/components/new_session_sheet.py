@@ -43,13 +43,13 @@ def show_new_session_sheet(
 
     if not ignore_warning and len(state.active_sessions) >= 3:
         limit_dialog = ft.AlertDialog(
-            title=ft.Text("Session Limit", weight=ft.FontWeight.BOLD),
+            title=ft.Text("会话数量上限", weight=ft.FontWeight.BOLD),
             content=ft.Text(
-                "You already have 3 active sessions. Creating another session might fail with a quota error unless you have a Google Colab Pro subscription.\n\nDo you want to proceed?"
+                "您已有 3 个运行中的会话。除非拥有 Google Colab Pro 订阅，否则继续创建可能会因配额不足而失败。\n\n是否继续?"
             ),
             actions=[
-                ft.TextButton("Cancel", on_click=_close_limit_dialog),
-                ft.TextButton("Proceed", on_click=_on_proceed),
+                ft.TextButton("取消", on_click=_close_limit_dialog),
+                ft.TextButton("继续创建", on_click=_on_proceed),
             ],
             actions_alignment=ft.MainAxisAlignment.END,
         )
@@ -100,16 +100,15 @@ def show_new_session_sheet(
             confirm_lines = []
             if gpu in paid_gpus:
                 confirm_lines.append(
-                    f"{gpu} requires Colab Pro or Pay As You Go and may incur charges."
+                    f"{gpu} 需要 Colab Pro 或按量付费，可能会产生费用。"
                 )
             if (tpu or "").lower() in paid_tpus:
                 confirm_lines.append(
-                    f"{tpu} requires Colab Pro and may fail on free accounts."
+                    f"{tpu} 需要 Colab Pro，免费账号可能会创建失败。"
                 )
             if high_mem:
                 confirm_lines.append(
-                    "High-RAM shape requires Colab Pro or Pro+ entitlement "
-                    "and may fail on free accounts."
+                    "高内存配置需要 Colab Pro 或 Pro+ 权限，免费账号可能会创建失败。"
                 )
             # Cached balance line (shared 24h cache with Home + Settings).
             # Never blocks the dialog: omitted when unavailable.
@@ -124,23 +123,22 @@ def show_new_session_sheet(
                 )
                 if usage is not None:
                     confirm_lines.append(
-                        f"Current balance: {float(usage.get('balance', 0.0)):.2f} "
-                        "compute units."
+                        f"当前剩余额度: {float(usage.get('balance', 0.0)):.2f} 计算单元。"
                     )
             except Exception:
                 pass
             confirm_dialog = ft.AlertDialog(
                 modal=True,
                 on_dismiss=lambda e: _close_confirm("cancel"),
-                title=ft.Text("Paid Runtime Warning"),
+                title=ft.Text("付费运行时提示"),
                 content=ft.Text("\n\n".join(confirm_lines) + "\n\nContinue?"),
                 actions=[
                     ft.TextButton(
-                        "Cancel",
+                        "取消",
                         on_click=lambda e: _close_confirm("cancel"),
                     ),
                     ft.FilledButton(
-                        "Continue",
+                        "继续",
                         on_click=lambda e: _close_confirm("continue"),
                     ),
                 ],
@@ -154,8 +152,6 @@ def show_new_session_sheet(
 
         hw_dialog.open = False
         page.update()
-        if ad_service:
-            await ad_service.show_interstitial()
 
         loading_dialog = ft.AlertDialog(
             modal=True,
@@ -168,7 +164,7 @@ def show_new_session_sheet(
                             stroke_width=3,
                         ),
                         ft.Text(
-                            "Creating session...",
+                            "正在创建会话...",
                             size=tokens.FONT_SM,
                             weight=ft.FontWeight.W_500,
                         ),
@@ -213,7 +209,7 @@ def show_new_session_sheet(
             page.update()
 
             if snack_func:
-                snack_func(f"✅ Session '{result['name']}' created!")
+                snack_func(f"✅ 会话 '{result['name']}' 创建成功!")
 
             from services.colab.session_ops import SessionListError
 
@@ -277,7 +273,7 @@ def show_new_session_sheet(
     )
 
     hw_dialog = ft.AlertDialog(
-        title=ft.Text("New Session", weight=ft.FontWeight.W_700),
+        title=ft.Text("新建会话", weight=ft.FontWeight.W_700),
         content=picker,
         actions_alignment=ft.MainAxisAlignment.END,
     )

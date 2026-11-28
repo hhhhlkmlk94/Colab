@@ -76,11 +76,11 @@ class UpdateService:
                 build_number=server_build,
                 type=info_type,
                 title=data.get("title")
-                or (f"Version {data.get('version', '')} Available!"),
+                or (f"发现新版本 {data.get('version', '')}!"),
                 release_notes=data.get("release_notes", ""),
                 mandatory=bool(data.get("mandatory", False)),
                 github_url=data.get("github_url", GITHUB_RELEASES_URL),
-                playstore_url=data.get("playstore_url"),
+                playstore_url=None,
             ).to_dict()
         except Exception as ex:
             logger.debug("Update check failed (expected if offline): %s", ex)

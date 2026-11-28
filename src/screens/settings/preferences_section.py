@@ -16,23 +16,14 @@ def build_preferences_section(page: ft.Page, state, services) -> ft.Control:
     """
     current_mode = state.theme_mode or page.theme_mode
 
-    def _select(m: ft.ThemeMode, lbl: str):
+    def _select(m: ft.ThemeMode, key: str):
         page.theme_mode = m
         state.theme_mode = m
-        # Pooled banner ads capture their glass colours when first built, so a
-        # theme swap leaves stale light/dark glass on every banner until the
-        # app restarts. Sherlock's app_header does exactly this on theme swap.
-        try:
-            from components.banner_ad import clear_banner_pool
-
-            clear_banner_pool()
-        except Exception:
-            pass
         if services and services.storage:
-            page.run_task(services.storage.set, constants.STORAGE_THEME, lbl.lower())
+            page.run_task(services.storage.set, constants.STORAGE_THEME, key)
         page.update()
 
-    def _card(mode: ft.ThemeMode, label: str, icon) -> ft.Container:
+    def _card(mode: ft.ThemeMode, label: str, key: str, icon) -> ft.Container:
         is_sel = current_mode == mode
         return ft.Container(
             content=ft.Row(
@@ -70,21 +61,22 @@ def build_preferences_section(page: ft.Page, state, services) -> ft.Control:
             if is_sel
             else ft.Colors.with_opacity(tokens.OPACITY_SUBTLE, ft.Colors.ON_SURFACE),
             animate=ft.Animation(150, ft.AnimationCurve.EASE_OUT),
-            on_click=lambda e, m=mode, l=label: _select(m, l),
+            on_click=lambda e, m=mode, k=key: _select(m, k),
             ink=True,
         )
 
     return ft.Column(
         controls=[
-            section_header("APPEARANCE"),
+            section_header("外观主题"),
             ft.Container(
                 content=ft.Row(
                     controls=[
-                        _card(ft.ThemeMode.LIGHT, "Light", ft.Icons.LIGHT_MODE_ROUNDED),
-                        _card(ft.ThemeMode.DARK, "Dark", ft.Icons.DARK_MODE_ROUNDED),
+                        _card(ft.ThemeMode.LIGHT, "浅色", "light", ft.Icons.LIGHT_MODE_ROUNDED),
+                        _card(ft.ThemeMode.DARK, "深色", "dark", ft.Icons.DARK_MODE_ROUNDED),
                         _card(
                             ft.ThemeMode.SYSTEM,
-                            "System",
+                            "跟随系统",
+                            "system",
                             ft.Icons.BRIGHTNESS_AUTO_ROUNDED,
                         ),
                     ],

@@ -21,7 +21,6 @@ import logging
 
 import flet as ft
 
-from components.banner_ad import pooled_banner_ad
 from components.notebook_cell.output import parse_outputs_to_controls
 from core import tokens
 from services.colab.text_files import upload_text_file
@@ -111,7 +110,7 @@ def ScriptView(
         if is_running:
             return
         if not (text or "").strip():
-            controller.show_snack("Script is empty.", is_error=True)
+            controller.show_snack("脚本内容为空。", is_error=True)
             return
         page.run_task(_run, build_run_file_payload(text))
 
@@ -124,7 +123,7 @@ def ScriptView(
         fail silently on a dropped connection.
         """
         if not (text or "").strip():
-            controller.show_snack("Script is empty.", is_error=True)
+            controller.show_snack("脚本内容为空。", is_error=True)
             return
         set_is_saving(True)
         try:
@@ -135,10 +134,10 @@ def ScriptView(
                 session_name=session_name,
                 auth_method=state.auth_method,
             )
-            controller.show_snack(f"✅ Saved to {path}")
+            controller.show_snack(f"✅ 已保存至 {path}")
         except Exception as ex:
             logger.warning("Script save failed: %s", ex)
-            controller.show_snack(f"❌ Save failed: {ex}", is_error=True)
+            controller.show_snack(f"❌ 保存失败: {ex}", is_error=True)
         finally:
             set_is_saving(False)
 
@@ -172,7 +171,7 @@ def ScriptView(
         text_style=ft.TextStyle(font_family="RobotoMono", size=tokens.FONT_SM),
         border=ft.OutlineInputBorder(border_radius=tokens.RADIUS_MD),
         on_change=_on_text_change,
-        hint_text="Write Python here. Run File executes the complete script.",
+        hint_text="在此编写 Python 代码，点击「运行文件」可执行整个脚本。",
         expand=True,
     )
 
@@ -201,13 +200,13 @@ def ScriptView(
             ft.Row(
                 controls=[
                     ft.FilledButton(
-                        "Run File",
+                        "运行文件",
                         icon=ft.Icons.PLAY_CIRCLE_ROUNDED,
                         on_click=_run_file,
                         disabled=is_running,
                     ),
                     ft.FilledTonalButton(
-                        "Save to Colab",
+                        "保存到 Colab",
                         icon=ft.Icons.CLOUD_UPLOAD_ROUNDED,
                         on_click=lambda e: page.run_task(_save_to_session, e),
                         disabled=is_running or is_saving,
@@ -220,10 +219,6 @@ def ScriptView(
                 ],
                 spacing=tokens.SPACE_SM,
             ),
-            # The sticky banner, in the spot that is empty here but holds the
-            # code/markdown selector in a notebook tab. Pooled (Sherlock): one
-            # build per app run, never rebuilt by a re-render; 0x0 on desktop.
-            pooled_banner_ad("script-1", page),
             output_panel,
         ],
         spacing=tokens.SPACE_SM,

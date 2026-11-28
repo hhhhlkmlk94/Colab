@@ -50,18 +50,18 @@ def build_page_1() -> ft.Column:
             ft.Container(height=tokens.SPACE_MD),
             feature_row(
                 ft.Icons.CODE_ROUNDED,
-                "Interactive Notebook",
-                "Write, organize, and execute code cells with real-time output",
+                "交互式笔记本",
+                "编写、管理并运行代码单元格，实时查看输出",
             ),
             feature_row(
                 ft.Icons.TERMINAL_ROUNDED,
-                "Real PTY Terminal",
-                "Access a raw, interactive Linux bash shell for your runtime environment",
+                "原生 PTY 终端",
+                "直接接入云端运行时的交互式 Linux Bash 终端",
             ),
             feature_row(
                 ft.Icons.FOLDER_ROUNDED,
-                "Cloud File Explorer",
-                "Upload, download, and manage remote workspace files and folders",
+                "云端文件管理",
+                "上传、下载与管理远程工作区的文件和目录",
             ),
         ],
         horizontal_alignment=ft.CrossAxisAlignment.CENTER,
@@ -81,7 +81,7 @@ def build_page_2() -> ft.Column:
                 color=ft.Colors.PRIMARY,
             ),
             ft.Text(
-                "How it works",
+                "使用方式",
                 size=tokens.FONT_XXL,
                 weight=ft.FontWeight.W_700,
                 text_align=ft.TextAlign.CENTER,
@@ -89,28 +89,28 @@ def build_page_2() -> ft.Column:
             ft.Container(height=tokens.SPACE_SM),
             feature_row(
                 ft.Icons.ADD_CIRCLE_OUTLINE_ROUNDED,
-                "1. Connect Session",
-                "Start CPU (free), GPU (T4/A100/H100), or TPU session runtimes.",
+                "1. 连接会话",
+                "启动 CPU (免费)、GPU (T4/A100/H100) 或 TPU 运行时。",
             ),
             feature_row(
                 ft.Icons.NOTE_ADD_ROUNDED,
-                "2. Run Cells",
-                "Edit and run interactive code blocks in the notebook view.",
+                "2. 运行代码",
+                "在笔记本视图中编辑并运行交互式代码块。",
             ),
             feature_row(
                 ft.Icons.TERMINAL_ROUNDED,
-                "3. Run Shell Commands",
-                "Execute bash scripts, clone git repos, or run interactive CLIs in terminal.",
+                "3. 执行终端命令",
+                "在终端中执行 Bash 脚本、克隆 Git 仓库或运行命令行工具。",
             ),
             feature_row(
                 ft.Icons.CLOUD_SYNC_ROUNDED,
-                "4. Sync Files",
-                "Browse directory structures, download results, or upload datasets.",
+                "4. 同步文件",
+                "浏览目录结构、下载结果或上传数据集。",
             ),
             ft.Container(height=tokens.SPACE_SM),
             ft.Container(
                 content=ft.Text(
-                    "💡 CPU sessions are always free. GPU/TPU have usage limits on the free tier. High-RAM needs Colab Pro/Pro+. Check Settings → Account for your compute-unit balance.",
+                    "💡 CPU 会话永久免费。免费版的 GPU/TPU 存在用量限制，高内存需 Colab Pro/Pro+。可在「设置 → 账号」查看计算单元余额。",
                     size=tokens.FONT_SM,
                     color=ft.Colors.ON_SURFACE_VARIANT,
                     text_align=ft.TextAlign.CENTER,
@@ -152,13 +152,13 @@ def build_page_3(
                 color=ft.Colors.PRIMARY,
             ),
             ft.Text(
-                "Sign in to Google",
+                "登录 Google 账号",
                 size=tokens.FONT_XXL,
                 weight=ft.FontWeight.W_700,
                 text_align=ft.TextAlign.CENTER,
             ),
             ft.Text(
-                "Required to create and manage Colab Shell sessions",
+                "需要登录以创建和管理 Colab Shell 会话",
                 size=tokens.FONT_SM,
                 color=ft.Colors.ON_SURFACE_VARIANT,
                 text_align=ft.TextAlign.CENTER,
@@ -174,7 +174,7 @@ def build_page_3(
                             color=AppColors.SUCCESS,
                         ),
                         ft.Text(
-                            "Colab CLI ready",
+                            "Colab CLI 已就绪",
                             size=tokens.FONT_SM,
                             weight=ft.FontWeight.W_500,
                         ),
@@ -194,7 +194,7 @@ def build_page_3(
             # Critical in-app browser guidance note
             ft.Container(
                 content=ft.Text(
-                    "💡 IMPORTANT: A browser will open over the app. After copying the code, press the 'X' button at the top left to close the browser and return here.",
+                    "💡 提示: 即将打开浏览器授权页面，复制授权码后点击左上角关闭按钮返回应用即可。",
                     size=tokens.FONT_XS,
                     color=AppColors.WARNING,
                     text_align=ft.TextAlign.CENTER,
@@ -237,7 +237,7 @@ def build_page_3(
                             content=ft.TextField(
                                 ref=auth_code_ref,
                                 value=auth_code_val,
-                                label="Paste authorization code",
+                                label="粘贴授权码",
                                 prefix_icon=ft.Icons.KEY_ROUNDED,
                                 border=ft.OutlineInputBorder(
                                     border_radius=tokens.RADIUS_MD
@@ -251,7 +251,7 @@ def build_page_3(
                             visible=show_verify,
                         ),
                         ft.FilledButton(
-                            content="Verify Code",
+                            content="验证授权码",
                             icon=ft.Icons.VERIFIED_ROUNDED,
                             visible=show_verify,
                             # Stays disabled until the code field has something

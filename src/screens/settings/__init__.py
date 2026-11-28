@@ -6,9 +6,7 @@ import logging
 
 import flet as ft
 
-from components.banner_ad import pooled_banner_ad
 from core import tokens
-from screens.settings.about_section import build_about_section
 from screens.settings.account_section import build_account_section
 from screens.settings.advanced_section import build_advanced_section
 from screens.settings.ai_section import build_ai_section
@@ -41,7 +39,7 @@ def _section_error(label: str, ex: BaseException) -> ft.Control:
                     color=ft.Colors.ERROR,
                 ),
                 ft.Text(
-                    f"This section could not be shown. {type(ex).__name__}: {ex}",
+                    f"此分区无法显示: {type(ex).__name__}: {ex}",
                     size=tokens.FONT_SM,
                     color=ft.Colors.ERROR,
                 ),
@@ -88,19 +86,16 @@ def SettingsScreen() -> ft.Control:
     from core.channel import CHANNEL
 
     sections: tuple[tuple[str, object], ...] = (
-        ("APPEARANCE", build_preferences_section),
-        ("AUTHENTICATION", build_account_section),
-        ("SPONSOR", lambda page, state, services: pooled_banner_ad("settings-top", page)),
-        ("ASSISTANT", build_ai_section),
-        *([] if CHANNEL == "play" else [("PREMIUM", build_premium_section)]),
-        ("HARDWARE DEFAULTS", build_hardware_section),
-        ("EXECUTION", build_execution_section),
-        ("SESSION BEHAVIOR", build_behavior_section),
-        ("SPONSOR", lambda page, state, services: pooled_banner_ad("settings-bottom", page)),
-        ("ADVANCED", build_advanced_section),
-        ("TROUBLESHOOTING & LOGS", build_logs_section),
-        ("DATA & STORAGE", build_data_section),
-        ("ABOUT", build_about_section),
+        ("外观设置", build_preferences_section),
+        ("账号认证", build_account_section),
+        ("智能助手", build_ai_section),
+        *([] if CHANNEL == "play" else [("高级版", build_premium_section)]),
+        ("默认硬件", build_hardware_section),
+        ("代码执行", build_execution_section),
+        ("会话行为", build_behavior_section),
+        ("高级选项", build_advanced_section),
+        ("故障排查与日志", build_logs_section),
+        ("数据与存储", build_data_section),
     )
 
     controls: list[ft.Control] = []

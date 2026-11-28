@@ -187,9 +187,9 @@ def test_a_dead_router_outranks_a_stale_catalog():
     _state("unavailable", None, "solo")
 
     pill = model_pill.pill_state()
-    assert pill.label == "Offline", pill
+    assert pill.label == "离线", pill
     assert pill.active is False, pill
-    assert pill.action == "Start router", pill
+    assert pill.action == "启动路由", pill
 
 
 def test_stopped_is_also_offline():
@@ -200,8 +200,8 @@ def test_stopped_is_also_offline():
     _state("stopped", None, "solo")
 
     pill = model_pill.pill_state()
-    assert pill.label == "Offline", pill
-    assert pill.action == "Start router", pill
+    assert pill.label == "离线", pill
+    assert pill.action == "启动路由", pill
 
 
 def test_starting_says_so_and_spins():
@@ -255,7 +255,7 @@ def test_a_dead_router_never_offers_its_stale_rows(tmp_path, monkeypatch):
         pass
 
     chip = model_pill.build_model_pill(_Page())
-    assert chip.tooltip == "Offline", chip.tooltip
+    assert chip.tooltip == "离线", chip.tooltip
     # One item only: the message and the action — no stale model rows.
     assert len(chip.items) == 1, chip.items
     assert (
@@ -331,7 +331,7 @@ def test_the_offline_menu_offers_start_router():
         pass
 
     chip = model_pill.build_model_pill(_Page())
-    assert chip.tooltip == "Offline", chip.tooltip
+    assert chip.tooltip == "离线", chip.tooltip
     # The single menu item is the message plus the action.
     assert len(chip.items) == 1, chip.items
 

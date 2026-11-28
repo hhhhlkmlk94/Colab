@@ -20,7 +20,7 @@ def build_advanced_section(page: ft.Page, state, services) -> ft.Column:
 
     return ft.Column(
         controls=[
-            section_header("ADVANCED"),
+            section_header("高级选项"),
             glass_card(
                 ft.Column(
                     controls=[
@@ -29,12 +29,12 @@ def build_advanced_section(page: ft.Page, state, services) -> ft.Column:
                                 ft.Column(
                                     controls=[
                                         ft.Text(
-                                            "Log to Stderr",
+                                            "输出日志到 Stderr",
                                             size=tokens.FONT_MD,
                                             weight=ft.FontWeight.W_500,
                                         ),
                                         tip_text(
-                                            "Debug: route all CLI output to stderr"
+                                            "调试选项: 将全部 CLI 输出重定向到标准错误流"
                                         ),
                                     ],
                                     spacing=tokens.SPACE_XXS,

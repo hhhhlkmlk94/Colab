@@ -21,7 +21,7 @@ def build_notebook_toolbar(
     trailing = [
         ft.IconButton(
             ft.Icons.UPLOAD_FILE_ROUNDED,
-            tooltip="Import IPYNB or PY",
+            tooltip="导入 IPYNB 或 PY",
             on_click=on_import_ipynb,
             icon_size=tokens.ICON_SM,
         )
@@ -29,7 +29,7 @@ def build_notebook_toolbar(
         else ft.Container(),
         ft.IconButton(
             ft.Icons.DOWNLOAD_ROUNDED,
-            tooltip="Export notebook (.ipynb or .py)",
+            tooltip="导出笔记本 (.ipynb 或 .py)",
             on_click=on_export_ipynb,
             icon_size=tokens.ICON_SM,
         )
@@ -39,7 +39,7 @@ def build_notebook_toolbar(
 
     leading = [
         ft.FilledButton(
-            "+ Code",
+            "+ 代码",
             icon=ft.Icons.CODE_ROUNDED,
             on_click=on_add_code,
             style=ft.ButtonStyle(

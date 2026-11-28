@@ -64,7 +64,7 @@ def OnboardingScreen() -> ft.Control:
             code = auth_code_ref.current.value.strip()
 
         if not code:
-            set_auth_status("Please paste your authorization code first.")
+            set_auth_status("请先粘贴授权码。")
             set_auth_status_color(AppColors.WARNING)
             return
 
@@ -73,7 +73,7 @@ def OnboardingScreen() -> ft.Control:
 
         is_submitting_ref.current = True
         set_is_loading_auth(True)
-        set_auth_status("Verifying code...")
+        set_auth_status("正在验证授权码...")
         set_auth_status_color(ft.Colors.ON_SURFACE_VARIANT)
 
         try:
@@ -81,7 +81,7 @@ def OnboardingScreen() -> ft.Control:
             if result.get("success"):
                 state.is_authenticated = True
                 state.auth_email = result.get("email", "")
-                set_auth_status(f"✅ Signed in as {state.auth_email}")
+                set_auth_status(f"✅ 已登录: {state.auth_email}")
                 set_auth_status_color(AppColors.SUCCESS)
                 set_is_loading_auth(False)
                 # Fire-and-forget usage prefetch (warms the shared cache for
@@ -99,7 +99,7 @@ def OnboardingScreen() -> ft.Control:
                 except Exception as ex:
                     logger.debug("Usage prefetch scheduling failed: %s", ex)
             else:
-                err = result.get("error", "Invalid authorization code")
+                err = result.get("error", "授权码无效")
                 set_auth_status(f"❌ {err}")
                 set_auth_status_color(AppColors.ERROR)
                 set_is_loading_auth(False)
@@ -171,14 +171,14 @@ def OnboardingScreen() -> ft.Control:
 
     # ── Bottom navigation row ─────────────────────────────────────────────────
     is_last = slide_index == TOTAL_SLIDES - 1
-    next_btn_text = "Get Started" if is_last else "Next"
+    next_btn_text = "开始使用" if is_last else "下一步"
     next_btn_disabled = is_last and not state.is_authenticated
 
     nav_row = ft.Container(
         content=ft.Row(
             controls=[
                 ft.TextButton(
-                    content=ft.Text("Back"),
+                    content=ft.Text("上一步"),
                     on_click=_on_back,
                     visible=slide_index > 0,
                 ),

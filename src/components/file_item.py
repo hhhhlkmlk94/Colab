@@ -83,7 +83,7 @@ def build_file_item(
                     overflow=ft.TextOverflow.ELLIPSIS,
                 ),
                 ft.Text(
-                    _format_size(size) if not is_dir else "Folder",
+                    _format_size(size) if not is_dir else "文件夹",
                     size=tokens.FONT_XS,
                     color=ft.Colors.ON_SURFACE_VARIANT,
                 ),

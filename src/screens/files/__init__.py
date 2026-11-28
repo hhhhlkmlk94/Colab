@@ -8,7 +8,6 @@ import posixpath
 
 import flet as ft
 
-from components.banner_ad import pooled_banner_ad
 from components.file_item import build_file_item
 from components.shortcuts_help import open_shortcuts_help
 from core import tokens
@@ -180,7 +179,7 @@ def FilesScreen(session_name: str) -> ft.Control:
 
     def _open_new_folder_dialog():
         tf = ft.TextField(
-            label="Folder name",
+            label="文件夹名称",
             autofocus=True,
             border=ft.OutlineInputBorder(border_radius=tokens.RADIUS_MD),
             on_submit=lambda e: (
@@ -217,12 +216,12 @@ def FilesScreen(session_name: str) -> ft.Control:
         _show_dlg(
             ft.AlertDialog(
                 title=ft.Text(
-                    "New Folder", size=tokens.FONT_MD, weight=ft.FontWeight.W_600
+                    "新建文件夹", size=tokens.FONT_MD, weight=ft.FontWeight.W_600
                 ),
                 content=tf,
                 actions=[
-                    ft.TextButton("Cancel", on_click=lambda e: _close_dlg()),
-                    ft.FilledButton("Create", on_click=_confirm_create),
+                    ft.TextButton("取消", on_click=lambda e: _close_dlg()),
+                    ft.FilledButton("创建", on_click=_confirm_create),
                 ],
             )
         )
@@ -250,12 +249,12 @@ def FilesScreen(session_name: str) -> ft.Control:
         _show_dlg(
             ft.AlertDialog(
                 modal=True,
-                title=ft.Text(f"Delete {len(names)} item(s)?"),
-                content=ft.Text("This cannot be undone.", size=tokens.FONT_SM),
+                title=ft.Text(f"确认删除 {len(names)} 个项目?"),
+                content=ft.Text("此操作不可撤销。", size=tokens.FONT_SM),
                 actions=[
-                    ft.TextButton("Cancel", on_click=lambda e: _close_dlg()),
+                    ft.TextButton("取消", on_click=lambda e: _close_dlg()),
                     ft.FilledButton(
-                        "Delete",
+                        "删除",
                         style=ft.ButtonStyle(
                             bgcolor=ft.Colors.ERROR, color=ft.Colors.WHITE
                         ),
@@ -280,7 +279,7 @@ def FilesScreen(session_name: str) -> ft.Control:
         from services import ai_quick, file_read
 
         if not selected:
-            _notify("Select a file first.")
+            _notify("请先选择一个文件。")
             return
         # Deterministic when several files are selected: the first alphabetically.
         name = min(selected)
@@ -292,7 +291,7 @@ def FilesScreen(session_name: str) -> ft.Control:
             auth_method=state.auth_method,
         )
         if not text:
-            _notify("That file is empty or could not be read.")
+            _notify("该文件为空或无法读取。")
             return
         try:
             answer = await ai_quick.ask(
@@ -311,17 +310,17 @@ def FilesScreen(session_name: str) -> ft.Control:
                 system=ai_quick.system_for(state),
             )
         except ai_quick.OutOfCredits:
-            _notify("Out of assistant credits — top up in Assistant settings.", True)
+            _notify("助手额度已用完，请在助手设置中查看。", True)
             return
         except ai_quick.CellAIDisabled:
-            _notify("Assistant credits are unavailable in this build.", True)
+            _notify("当前版本不支持助手额度。", True)
             return
         except Exception as ex:
             logger.warning("Files explain failed: %s", ex)
-            _notify("The Assistant could not answer just now.", True)
+            _notify("智能助手暂时无法回答。", True)
             return
         if not answer.strip():
-            _notify("The Assistant returned nothing usable.")
+            _notify("智能助手未返回有效内容。")
             return
         page.show_dialog(
             ft.AlertDialog(
@@ -342,7 +341,7 @@ def FilesScreen(session_name: str) -> ft.Control:
                     width=440,
                     height=320,
                 ),
-                actions=[ft.TextButton("Close", on_click=lambda e: page.pop_dialog())],
+                actions=[ft.TextButton("关闭", on_click=lambda e: page.pop_dialog())],
                 actions_alignment=ft.MainAxisAlignment.END,
             )
         )
@@ -364,9 +363,9 @@ def FilesScreen(session_name: str) -> ft.Control:
             content=ft.Row(
                 controls=[
                     ft.Text(
-                        f"{len(selected)} selected"
+                        f"已选 {len(selected)} 项"
                         if has_sel
-                        else "Tap items to select",
+                        else "点击项目进行选择",
                         size=tokens.FONT_SM,
                         weight=ft.FontWeight.W_600,
                         color=ft.Colors.PRIMARY
@@ -376,7 +375,7 @@ def FilesScreen(session_name: str) -> ft.Control:
                     ),
                     ft.IconButton(
                         ft.Icons.DOWNLOAD_ROUNDED,
-                        tooltip="Download",
+                        tooltip="下载",
                         icon_color=ft.Colors.ON_SURFACE_VARIANT
                         if not has_sel
                         else ft.Colors.PRIMARY,
@@ -387,7 +386,7 @@ def FilesScreen(session_name: str) -> ft.Control:
                                 handle_download_async,
                                 page,
                                 services.colab,
-                                services.ad_service,
+                                None,
                                 current_path,
                                 selected,
                                 listing,
@@ -402,7 +401,7 @@ def FilesScreen(session_name: str) -> ft.Control:
                         icon_color=ft.Colors.PRIMARY
                         if has_sel
                         else ft.Colors.ON_SURFACE_VARIANT,
-                        tooltip="Explain this file with AI",
+                        tooltip="使用 AI 解释此文件",
                         on_click=(
                             None
                             if not has_sel
@@ -414,7 +413,7 @@ def FilesScreen(session_name: str) -> ft.Control:
                         icon_color=ft.Colors.ERROR
                         if has_sel
                         else ft.Colors.ON_SURFACE_VARIANT,
-                        tooltip="Delete",
+                        tooltip="删除",
                         on_click=(
                             None if not has_sel else lambda e: _open_delete_dialog()
                         ),
@@ -422,7 +421,7 @@ def FilesScreen(session_name: str) -> ft.Control:
                     ft.IconButton(
                         ft.Icons.CLOSE_ROUNDED,
                         icon_color=ft.Colors.ON_SURFACE_VARIANT,
-                        tooltip="Cancel selection",
+                        tooltip="取消选择",
                         on_click=lambda e: _clear_selection(),
                     ),
                 ],
@@ -447,7 +446,7 @@ def FilesScreen(session_name: str) -> ft.Control:
                         controls=[
                             ft.IconButton(
                                 ft.Icons.ARROW_UPWARD_ROUNDED,
-                                tooltip="Go up",
+                                tooltip="返回上级",
                                 icon_color=ft.Colors.ON_SURFACE_VARIANT
                                 if up_target is None
                                 else None,
@@ -469,7 +468,7 @@ def FilesScreen(session_name: str) -> ft.Control:
                         controls=[
                             ft.IconButton(
                                 ft.Icons.CHECKLIST_ROUNDED,
-                                tooltip="Select items",
+                                tooltip="多选",
                                 icon_color=ft.Colors.PRIMARY
                                 if selection_mode
                                 else None,
@@ -479,12 +478,12 @@ def FilesScreen(session_name: str) -> ft.Control:
                             ),
                             ft.IconButton(
                                 ft.Icons.CREATE_NEW_FOLDER_ROUNDED,
-                                tooltip="New folder",
+                                tooltip="新建文件夹",
                                 on_click=lambda e: _open_new_folder_dialog(),
                             ),
                             ft.IconButton(
                                 ft.Icons.UPLOAD_FILE_ROUNDED,
-                                tooltip="Upload file",
+                                tooltip="上传文件",
                                 on_click=lambda e: page.run_task(
                                     handle_upload_async,
                                     page,
@@ -498,7 +497,7 @@ def FilesScreen(session_name: str) -> ft.Control:
                             ),
                             ft.IconButton(
                                 ft.Icons.REFRESH_ROUNDED,
-                                tooltip="Refresh",
+                                tooltip="刷新",
                                 on_click=lambda e: page.run_task(_fetch, current_path),
                             ),
                         ],
@@ -525,7 +524,7 @@ def FilesScreen(session_name: str) -> ft.Control:
                         color=ft.Colors.ERROR,
                     ),
                     ft.Text(
-                        "Could not load files",
+                        "无法加载文件列表",
                         size=tokens.FONT_MD,
                         color=ft.Colors.ON_SURFACE_VARIANT,
                         weight=ft.FontWeight.W_500,
@@ -537,7 +536,7 @@ def FilesScreen(session_name: str) -> ft.Control:
                         text_align=ft.TextAlign.CENTER,
                     ),
                     ft.OutlinedButton(
-                        "Retry",
+                        "重试",
                         icon=ft.Icons.REFRESH_ROUNDED,
                         on_click=lambda e: page.run_task(_fetch, current_path),
                     ),
@@ -595,7 +594,6 @@ def FilesScreen(session_name: str) -> ft.Control:
                 bgcolor=ft.Colors.TRANSPARENT,
             ),
             ft.Divider(height=1, thickness=1),
-            pooled_banner_ad("files-1", page),
             ft.Container(content=body, expand=True, padding=0),
         ],
         spacing=0,

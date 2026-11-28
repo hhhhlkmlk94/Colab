@@ -33,7 +33,7 @@ async def open_text_file_editor(
         )
     except Exception as ex:
         logger.warning("Could not open remote text file %s: %s", remote_path, ex)
-        show_notification(page, f"Could not open {remote_path}: {ex}", is_error=True)
+        show_notification(page, f"无法打开 {remote_path}: {ex}", is_error=True)
         return
 
     editor = ft.TextField(
@@ -63,11 +63,11 @@ async def open_text_file_editor(
                 auth_method=auth_method,
             )
             page.pop_dialog()
-            show_notification(page, f"Saved {remote_path}")
+            show_notification(page, f"已保存 {remote_path}")
         except Exception as ex:
             logger.warning("Could not save remote text file %s: %s", remote_path, ex)
             show_notification(
-                page, f"Could not save {remote_path}: {ex}", is_error=True
+                page, f"无法保存 {remote_path}: {ex}", is_error=True
             )
         finally:
             is_saving = False
@@ -75,7 +75,7 @@ async def open_text_file_editor(
             page.update()
 
     save_button = ft.FilledButton(
-        "Save to Colab",
+        "保存到 Colab",
         icon=ft.Icons.CLOUD_UPLOAD_ROUNDED,
         on_click=lambda e: page.run_task(_save, e),
     )
@@ -88,7 +88,7 @@ async def open_text_file_editor(
             height=tokens.DIALOG_HEIGHT_LG,
         ),
         actions=[
-            ft.TextButton("Cancel", on_click=lambda e: page.pop_dialog()),
+            ft.TextButton("取消", on_click=lambda e: page.pop_dialog()),
             save_button,
         ],
         actions_alignment=ft.MainAxisAlignment.END,

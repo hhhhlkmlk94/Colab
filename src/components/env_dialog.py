@@ -19,12 +19,11 @@ def show_env_override_dialog(
     state,
     session_env: dict,
     on_save,
-    title: str = "Session Environment",
+    title: str = "会话环境变量",
     subtitle: str = (
-        "Defaults merged underneath; session values win per key. "
-        "Values are never logged or saved."
+        "默认变量会合并在底层，同名键以当前会话为准。变量值不会被记录或明文泄露。"
     ),
-    managed_note: str = "these defaults",
+    managed_note: str = "这些默认变量",
 ) -> None:
     """Show the env row dialog.
 
@@ -42,14 +41,14 @@ def show_env_override_dialog(
 
     def _add_row(key: str = "", value: str = "", from_default: bool = False):
         key_field = ft.TextField(
-            label="KEY",
+            label="变量名 (KEY)",
             value=key,
             expand=True,
             text_size=tokens.FONT_SM,
             border=ft.OutlineInputBorder(border_radius=tokens.RADIUS_MD),
         )
         value_field = ft.TextField(
-            label="VALUE",
+            label="变量值 (VALUE)",
             value=value,
             expand=True,
             password=True,
@@ -70,14 +69,14 @@ def show_env_override_dialog(
                 ft.Row(
                     controls=[
                         ft.Text(
-                            "from defaults" if from_default else "session override",
+                            "来自默认" if from_default else "当前覆盖",
                             size=tokens.FONT_XS,
                             color=ft.Colors.ON_SURFACE_VARIANT,
                             italic=True,
                         ),
                         ft.Container(expand=True),
                         ft.TextButton(
-                            "Remove",
+                            "移除",
                             on_click=lambda e, rc=None: _remove(e, row_container),
                         ),
                     ],
@@ -112,7 +111,7 @@ def show_env_override_dialog(
                 continue
             if "=" in key or not _ENV_KEY_RE.fullmatch(key):
                 error_text.value = (
-                    f"Invalid key {key!r}. Expected a valid environment variable name."
+                    f"无效的变量名 {key!r}，请输入合法的环境变量名。"
                 )
                 page.update()
                 return
@@ -159,10 +158,10 @@ def show_env_override_dialog(
             width=420,
         ),
         actions=[
-            ft.TextButton("Add row", on_click=_on_add),
-            ft.TextButton("Clear", on_click=_on_clear),
-            ft.TextButton("Cancel", on_click=_close),
-            ft.FilledButton("Save", on_click=_on_save),
+            ft.TextButton("添加一行", on_click=_on_add),
+            ft.TextButton("清空", on_click=_on_clear),
+            ft.TextButton("取消", on_click=_close),
+            ft.FilledButton("保存", on_click=_on_save),
         ],
         actions_alignment=ft.MainAxisAlignment.END,
     )

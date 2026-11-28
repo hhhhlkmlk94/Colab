@@ -55,7 +55,7 @@ def UsageChip() -> ft.Container:
         # just the remaining balance.
         balance = float(usage.get("balance", 0.0))
         rate = float(usage.get("rate", 0.0))
-        set_text(f"{balance:.2f} CU · {rate:.2f}/hr")
+        set_text(f"{balance:.2f} CU · {rate:.2f}/时")
         set_visible(True)
 
     # Re-read when a real fetch lands (Settings "Check now", the usage modal
@@ -94,7 +94,7 @@ def UsageChip() -> ft.Container:
         padding=ft.Padding(tokens.SPACE_SM, 2, tokens.SPACE_SM, 2),
         border_radius=tokens.RADIUS_SM,
         bgcolor=ft.Colors.with_opacity(0.08, ft.Colors.ON_SURFACE_VARIANT),
-        tooltip="Compute units: balance · burn rate — tap for details",
+        tooltip="计算单元: 余额 · 消耗速率，点击查看详情",
         visible=visible,
         on_click=lambda e: show_usage_dialog(),
     )
@@ -123,7 +123,7 @@ def show_usage_dialog() -> None:
     rows_box = ft.Column(spacing=tokens.SPACE_XS, tight=True)
     updated_text = ft.Text("", size=tokens.FONT_XS, color=ft.Colors.ON_SURFACE_VARIANT)
     refresh_btn = ft.OutlinedButton(
-        "Refresh", icon=ft.Icons.REFRESH_ROUNDED, disabled=True
+        "刷新", icon=ft.Icons.REFRESH_ROUNDED, disabled=True
     )
 
     async def _load(force: bool = False):
@@ -152,7 +152,7 @@ def show_usage_dialog() -> None:
             usage = None
         if usage is None:
             rows_box.controls = [
-                ft.Text("Usage unavailable right now.", size=tokens.FONT_SM)
+                ft.Text("暂无法获取用量信息。", size=tokens.FONT_SM)
             ]
         else:
             from screens.settings.account_section import format_usage_values
@@ -210,7 +210,7 @@ def show_usage_dialog() -> None:
             title=ft.Row(
                 [
                     ft.Icon(ft.Icons.DATA_USAGE_ROUNDED, size=tokens.ICON_SM),
-                    ft.Text("Compute units", size=tokens.FONT_MD, weight=ft.FontWeight.W_700),
+                    ft.Text("计算单元详情", size=tokens.FONT_MD, weight=ft.FontWeight.W_700),
                 ],
                 spacing=tokens.SPACE_SM,
             ),
@@ -224,7 +224,7 @@ def show_usage_dialog() -> None:
             ),
             actions=[
                 refresh_btn,
-                ft.TextButton("Close", on_click=lambda e: page.pop_dialog()),
+                ft.TextButton("关闭", on_click=lambda e: page.pop_dialog()),
             ],
             actions_alignment=ft.MainAxisAlignment.END,
         )

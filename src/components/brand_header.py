@@ -22,7 +22,7 @@ def build_brand_header(
             [
                 ft.Container(height=tokens.SPACE_SM),
                 ft.Text(
-                    "Cloud GPUs from your phone",
+                    "随时随地连接云端 GPU",
                     size=tokens.FONT_SM,
                     color=ft.Colors.ON_SURFACE_VARIANT,
                     text_align=ft.TextAlign.CENTER,

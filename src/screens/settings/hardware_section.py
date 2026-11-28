@@ -28,7 +28,7 @@ def build_hardware_section(page: ft.Page, state, services) -> ft.Column:
 
     return ft.Column(
         controls=[
-            section_header("HARDWARE DEFAULTS"),
+            section_header("默认硬件"),
             glass_card(
                 ft.Column(
                     controls=[
@@ -43,12 +43,12 @@ def build_hardware_section(page: ft.Page, state, services) -> ft.Column:
                                 ft.Column(
                                     controls=[
                                         ft.Text(
-                                            "Default GPU",
+                                            "默认 GPU",
                                             size=tokens.FONT_MD,
                                             weight=ft.FontWeight.W_500,
                                         ),
                                         tip_text(
-                                            "Pre-selected GPU when creating new sessions"
+                                            "新建会话时预选的 GPU 型号"
                                         ),
                                     ],
                                     spacing=tokens.SPACE_XXS,
@@ -57,8 +57,8 @@ def build_hardware_section(page: ft.Page, state, services) -> ft.Column:
                                 ft.Dropdown(
                                     value=state.default_gpu or "",
                                     options=[
-                                        ft.dropdown.Option("", "None (CPU)"),
-                                        ft.dropdown.Option("T4", "T4 · Free"),
+                                        ft.dropdown.Option("", "无 (仅 CPU)"),
+                                        ft.dropdown.Option("T4", "T4 · 免费"),
                                         ft.dropdown.Option("L4", "L4 · Pro"),
                                         ft.dropdown.Option("G4", "G4 · Pro"),
                                         ft.dropdown.Option("A100", "A100 · Pro+"),
@@ -89,12 +89,12 @@ def build_hardware_section(page: ft.Page, state, services) -> ft.Column:
                                 ft.Column(
                                     controls=[
                                         ft.Text(
-                                            "Default TPU",
+                                            "默认 TPU",
                                             size=tokens.FONT_MD,
                                             weight=ft.FontWeight.W_500,
                                         ),
                                         tip_text(
-                                            "Pre-selected TPU when creating new sessions"
+                                            "新建会话时预选的 TPU 型号"
                                         ),
                                     ],
                                     spacing=tokens.SPACE_XXS,
@@ -103,8 +103,8 @@ def build_hardware_section(page: ft.Page, state, services) -> ft.Column:
                                 ft.Dropdown(
                                     value=state.default_tpu or "",
                                     options=[
-                                        ft.dropdown.Option("", "None"),
-                                        ft.dropdown.Option("v5e1", "v5e1 · Free"),
+                                        ft.dropdown.Option("", "无"),
+                                        ft.dropdown.Option("v5e1", "v5e1 · 免费"),
                                         ft.dropdown.Option("v6e1", "v6e1 · Pro"),
                                     ],
                                     width=tokens.INPUT_WIDTH_LG,
@@ -132,13 +132,12 @@ def build_hardware_section(page: ft.Page, state, services) -> ft.Column:
                                 ft.Column(
                                     controls=[
                                         ft.Text(
-                                            "High-RAM  ·  Pro/Pro+ only",
+                                            "高内存  ·  仅限 Pro/Pro+",
                                             size=tokens.FONT_MD,
                                             weight=ft.FontWeight.W_500,
                                         ),
                                         tip_text(
-                                            "Pre-select High-RAM shape for new sessions. "
-                                            "Requires Colab Pro or Pro+ entitlement."
+                                            "新建会话时预选高内存配置，需要 Colab Pro 或 Pro+ 权限。"
                                         ),
                                     ],
                                     spacing=tokens.SPACE_XXS,
