@@ -1669,16 +1669,6 @@ def NotebookView(
             padding=ft.Padding(tokens.SPACE_MD, 0, tokens.SPACE_MD, tokens.SPACE_XL),
         )
 
-    # The bottom banner belongs to notebook tabs only (script tabs carry the
-    # sticky one in their toolbar — one banner per screen, not two), AND only
-    # until the first cell has run: once anything has run, the per-cell banners
-    # (every 2 cells) are the ones that remain. Owner's rule from the 11/7 log.
-    tab = _get_tab() or {}
-    tab_is_script = tab.get("view") == "script"
-    any_cell_ran = any(
-        (getattr(c, "outputs", None) or []) for c in (tab.get("cells") or [])
-    )
-    show_bottom_banner = (not tab_is_script) and (not any_cell_ran)
     notebook_body = ft.Column(
         controls=[
             action_row,
