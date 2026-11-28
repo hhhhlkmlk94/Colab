@@ -200,4 +200,4 @@ def test_usage_card_helpers():
     assert needs_copy is False
     _, needs_copy = format_usage_values({"balance": 0.0, "rate": 0.0, "assignments": 0})
     assert needs_copy is True
-    assert "free-tier" in free_tier_copy()
+    assert "免费运行时" in free_tier_copy()

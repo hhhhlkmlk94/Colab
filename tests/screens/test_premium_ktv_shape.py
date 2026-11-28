@@ -119,7 +119,7 @@ def test_recovery_id_row_shows_the_id():
     card = ps.build_premium_section(page, fake_state, NS(premium=fake_premium))
     texts = _flatten(card)
     assert any("KIRI-L-ABC" in t for t in texts), texts
-    assert any("Your recovery ID" == t.strip() for t in texts), texts
+    assert any("您的恢复码" == t.strip() for t in texts), texts
 
 
 def test_restore_purchases_row_exists_and_calls_the_service():

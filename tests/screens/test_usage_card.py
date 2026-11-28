@@ -141,7 +141,7 @@ def test_format_helpers():
     assert needs_copy is False
     _, needs_copy = format_usage_values({"balance": 0.0, "rate": 0.0, "assignments": 0})
     assert needs_copy is True
-    assert "free-tier" in free_tier_copy()
+    assert "免费运行时" in free_tier_copy()
 
 
 def test_reset_clears_state_and_rearms_autoload():
@@ -203,7 +203,7 @@ def test_signed_out_renders_reason_copy_not_numbers():
         page.wait_idle()
     texts = _current_texts()
     assert "登录后即可加载您的计算单元余额。" in texts
-    assert not any("计算单元" in t for t in texts)
+    assert not any("计算单元余额" in t for t in texts)
 
 
 def test_refresh_disables_button_and_shows_spinner_over_old_values():
@@ -366,8 +366,8 @@ def test_the_age_is_shown_in_words():
     assert _format_updated({"updated_at": str(now - 90)}) == "1 分钟前更新"
     assert _format_updated({"updated_at": str(now - 300)}) == "5 分钟前更新"
     assert _format_updated({"updated_at": str(now - 3600)}) == "1 小时前更新"
-    assert _format_updated({"updated_at": str(now - 7200)}) == "As of 2 hours ago"
-    assert _format_updated({"updated_at": str(now - 86400 * 3)}) == "As of 3 days ago"
+    assert _format_updated({"updated_at": str(now - 7200)}) == "2 小时前更新"
+    assert _format_updated({"updated_at": str(now - 86400 * 3)}) == "3 天前更新"
     assert _format_updated({"updated_at": ""}) == ""
     assert _format_updated({}) == ""
 
