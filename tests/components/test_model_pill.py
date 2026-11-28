@@ -213,7 +213,7 @@ def test_starting_says_so_and_spins():
     _state("starting", None, "auto")
 
     pill = model_pill.pill_state()
-    assert pill.label == "Starting gateway…", pill
+    assert pill.label == "正在启动网关…", pill
     assert pill.active is False, pill
     assert pill.spinning is True, "a starting gateway must show movement"
 
@@ -235,7 +235,7 @@ def test_ready_with_an_empty_catalog_is_not_claimed_healthy():
     assert pill.active is False, pill
     assert pill.spinning is True, pill
     assert pill.discovering is True, pill
-    assert pill.label == "Starting gateway…", pill
+    assert pill.label == "正在启动网关…", pill
 
 
 def test_a_dead_router_never_offers_its_stale_rows(tmp_path, monkeypatch):
@@ -276,7 +276,7 @@ def test_a_starting_router_offers_no_stale_rows(tmp_path, monkeypatch):
         pass
 
     chip = model_pill.build_model_pill(_Page())
-    assert chip.tooltip == "Starting gateway…", chip.tooltip
+    assert chip.tooltip == "正在启动网关…", chip.tooltip
     assert len(chip.items) == 1, chip.items
 
 

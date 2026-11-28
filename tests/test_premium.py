@@ -18,8 +18,12 @@ class _FakePage:
         self.services = []
         self.tasks = []
 
-    def run_task(self, fn, *args, **kwargs):
-        self.tasks.append((fn, args, kwargs))
+    def run_task(self, fn, *args):
+        import asyncio
+
+        result = fn(*args)
+        if asyncio.iscoroutine(result):
+            asyncio.run(result)
 
     def update(self):
         pass

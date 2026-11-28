@@ -141,7 +141,7 @@ def test_claim_notebook_tabs_share_one_kernel():
 
 def test_claim_restart_wipes_variables_keeps_cells():
     src = _read(SRC / "screens" / "session" / "notebook_view.py")
-    assert "Restart Kernel" in src
+    assert "确认重启内核?" in src
 
 
 # ── the loader ─────────────────────────────────────────────────────────────

@@ -335,7 +335,7 @@ def test_script_view_writes_the_file_to_the_session():
     src = pathlib.Path("src/screens/session/script_view.py").read_text(encoding="utf-8")
     assert "from services.colab.text_files import upload_text_file" in src
     assert "await upload_text_file(" in src
-    assert '"Save to Colab"' in src
+    assert '"保存到 Colab"' in src
 
 
 def test_plain_script_does_not_offer_run_cell():

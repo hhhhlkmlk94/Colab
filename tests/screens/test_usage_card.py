@@ -135,9 +135,9 @@ def test_format_helpers():
     rows, needs_copy = format_usage_values(
         {"balance": 12.34, "rate": 1.23, "assignments": 2}
     )
-    assert rows[0] == ("Compute-unit balance", "12.34 compute units")
-    assert rows[1] == ("Usage rate", "1.23/hr")
-    assert rows[2] == ("Active assignments", "2")
+    assert rows[0] == ("计算单元余额", "12.34 计算单元")
+    assert rows[1] == ("消耗速率", "1.23/小时")
+    assert rows[2] == ("运行中实例", "2")
     assert needs_copy is False
     _, needs_copy = format_usage_values({"balance": 0.0, "rate": 0.0, "assignments": 0})
     assert needs_copy is True
@@ -185,10 +185,10 @@ def test_values_render_with_timestamp_and_cache_footnote():
     build_account_section(page, state, services)
     page.wait_idle()
     texts = _current_texts()
-    assert "4.50 compute units" in texts
-    assert "0.50/hr" in texts
-    assert any(t.startswith("As of ") for t in texts)
-    assert "Cached values — tap Check now for the latest." in texts
+    assert "4.50 计算单元" in texts
+    assert "0.50/小时" in texts
+    assert any(t.endswith("更新") for t in texts)
+    assert "当前为缓存数据，点击「立即查询」获取最新状态。" in texts
 
 
 def test_signed_out_renders_reason_copy_not_numbers():
@@ -202,8 +202,8 @@ def test_signed_out_renders_reason_copy_not_numbers():
         build_account_section(page, state, services)
         page.wait_idle()
     texts = _current_texts()
-    assert "Sign in to load your compute-unit balance." in texts
-    assert not any("compute units" in t for t in texts)
+    assert "登录后即可加载您的计算单元余额。" in texts
+    assert not any("计算单元" in t for t in texts)
 
 
 def test_refresh_disables_button_and_shows_spinner_over_old_values():
@@ -265,8 +265,8 @@ def test_refresh_disables_button_and_shows_spinner_over_old_values():
 
         assert _usage_header().controls[-1].disabled is True
         texts = _current_texts()
-        assert "Loading usage…" in texts
-        assert "9.00 compute units" in texts
+        assert "正在加载用量…" in texts
+        assert "9.00 计算单元" in texts
         # Force path deleted the timestamp so the fetch cannot be a TTL hit.
         assert constants.STORAGE_USAGE_UPDATED_AT in storage.deleted
         # Release the gate from the loop thread — Event.set() from a foreign
@@ -280,8 +280,8 @@ def test_refresh_disables_button_and_shows_spinner_over_old_values():
     # Identical numbers, but verifiably refetched.
     assert calls["n"] == 1
     texts = _current_texts()
-    assert "9.00 compute units" in texts
-    assert any(t.startswith("As of ") for t in texts)
+    assert "9.00 计算单元" in texts
+    assert any(t.endswith("更新") for t in texts)
 
 
 def test_failed_refresh_marks_error_truthfully():
@@ -301,9 +301,9 @@ def test_failed_refresh_marks_error_truthfully():
         page.wait_idle()
     texts = _current_texts()
     assert _USAGE["error"] is True
-    assert "Couldn't refresh usage — showing last known values." in texts
+    assert "刷新失败，当前显示上次缓存的数据。" in texts
     # Must NOT also print the "Cached values" footnote (would read as fresh).
-    assert "Cached values — tap Check now for the latest." not in texts
+    assert "当前为缓存数据，点击「立即查询」获取最新状态。" not in texts
 
 
 def test_state_survives_parent_rebuild_without_reloading():
@@ -333,8 +333,8 @@ def test_state_survives_parent_rebuild_without_reloading():
     assert _USAGE_VIEW["body"] is not body_before  # new controls
     # Values still present on the NEW controls — no loading flash.
     texts = _current_texts()
-    assert "7.00 compute units" in texts
-    assert "Loading usage…" not in texts
+    assert "7.00 计算单元" in texts
+    assert "正在加载用量…" not in texts
 
 
 def test_spinner_row_keeps_previous_values():
@@ -344,8 +344,8 @@ def test_spinner_row_keeps_previous_values():
         {"usage": {"balance": 5.0, "rate": 1.0, "assignments": 1}}
     )
     texts = _texts(rows)
-    assert "Loading usage…" in texts
-    assert "5.00 compute units" in texts
+    assert "正在加载用量…" in texts
+    assert "5.00 计算单元" in texts
 
 
 def test_no_tap_to_load_idle_text():
@@ -355,17 +355,17 @@ def test_no_tap_to_load_idle_text():
         encoding="utf-8"
     )
     assert "Tap Check now to load your compute-unit balance." not in src
-    assert "Usage unavailable. Tap Check now to retry." in src  # failure copy only
+    assert "暂无用量数据，点击「立即查询」重试。" in src  # failure copy only
 
 
 def test_the_age_is_shown_in_words():
     from screens.settings.account_section import _format_updated
 
     now = time.time()
-    assert _format_updated({"updated_at": str(now)}) == "As of just now"
-    assert _format_updated({"updated_at": str(now - 90)}) == "As of 1 minute ago"
-    assert _format_updated({"updated_at": str(now - 300)}) == "As of 5 minutes ago"
-    assert _format_updated({"updated_at": str(now - 3600)}) == "As of 1 hour ago"
+    assert _format_updated({"updated_at": str(now)}) == "刚刚更新"
+    assert _format_updated({"updated_at": str(now - 90)}) == "1 分钟前更新"
+    assert _format_updated({"updated_at": str(now - 300)}) == "5 分钟前更新"
+    assert _format_updated({"updated_at": str(now - 3600)}) == "1 小时前更新"
     assert _format_updated({"updated_at": str(now - 7200)}) == "As of 2 hours ago"
     assert _format_updated({"updated_at": str(now - 86400 * 3)}) == "As of 3 days ago"
     assert _format_updated({"updated_at": ""}) == ""
@@ -425,4 +425,4 @@ def test_the_button_says_what_it_does():
     page, state, services, _ = _fresh()
     build_account_section(page, state, services)
     button = _USAGE_VIEW["refresh"]
-    assert button.content == "Check now"
+    assert button.content == "立即查询"

@@ -96,10 +96,10 @@ def test_ai_section_builds_and_lists_its_rows():
     column = build_ai_section(page, state, services)
     texts = _flatten_texts(column)
     for needle in (
-        "ASSISTANT",
-        "Router",
-        "Assistant model",
-        "Credits",
+        "智能助手",
+        "模型路由",
+        "助手模型",
+        "助手额度",
     ):
         assert needle in texts, needle
 
@@ -118,11 +118,11 @@ def test_ai_section_shows_free_cap_and_balance():
     page, state, services, _ = _stubs()
     column = build_ai_section(page, state, services)
     # The loader ran on the stub page; the value is in state now.
-    assert state.credits_copy and "42 of 50" in state.credits_copy, state.credits_copy
+    assert state.credits_copy and "42 / 50" in state.credits_copy, state.credits_copy
     # And a rebuild renders it.
     column = build_ai_section(page, state, services)
     texts = _flatten_texts(column)
-    assert any("42 of 50 credits" in t for t in texts), texts
+    assert any("42 / 50" in t for t in texts), texts
 
 
 def test_ai_section_shows_premium_cap_when_premium():
@@ -157,7 +157,7 @@ def test_ai_section_is_safe_without_services():
     services = NS(credits=None, premium=None, storage=None, ad_service=None)
     column = build_ai_section(page, state, services)
     texts = _flatten_texts(column)
-    assert "ASSISTANT" in texts
+    assert "智能助手" in texts
 
 
 def test_settings_screen_includes_the_ai_section():
@@ -237,20 +237,19 @@ def test_a_broken_section_does_not_blank_the_screen(monkeypatch):
     # `render_settings` builds the tree with the patched-in broken section, so
     # the column below already holds the error card in the assistant's place.
     controls = list(getattr(column, "controls", []) or [])
-    assert len(controls) == 14, f"expected 13 sections + spacer, got {len(controls)}"
+    assert len(controls) == 11, f"expected 10 sections + spacer, got {len(controls)}"
 
     from tests.screens.settings_harness import texts_of
 
     texts = texts_of(column)
     # The broken section is named, and the failure is visible. Asserted on the
     # error card's own subtree, because "ASSISTANT" also appears elsewhere.
-    error_card = texts_of(controls[3])
-    assert any("ASSISTANT" in t for t in error_card), error_card
-    assert any("could not be shown" in t for t in error_card), error_card
+    error_card = texts_of(controls[2])
+    assert any("智能助手" in t for t in error_card), error_card
+    assert any("无法显示" in t for t in error_card), error_card
     assert any("RuntimeError" in t for t in error_card), error_card
     # And the rest of the screen survived.
-    assert "APPEARANCE" in texts, texts
-    assert "ABOUT" in texts, texts
+    assert "外观主题" in texts, texts
 
 
 # ── model picker ───────────────────────────────────────────────────────────
@@ -381,7 +380,7 @@ def test_picker_lists_the_ranked_models(monkeypatch):
     texts = _flatten_texts(page.dialogs[-1])
     assert "step-3" in texts
     assert "auto" not in texts
-    assert not any("No high or medium" in t for t in texts), texts
+    assert not any("路由上暂无可用的中高档模型" in t for t in texts), texts
 
 
 def test_picker_states_an_unreachable_router_honestly(monkeypatch):
@@ -404,7 +403,7 @@ def test_picker_states_an_unreachable_router_honestly(monkeypatch):
     mp.show_model_picker(page, state, NS(storage=None))
 
     texts = _flatten_texts(page.dialogs[-1])
-    assert any("No high or medium" in t for t in texts), texts
+    assert any("路由上暂无可用的中高档模型" in t for t in texts), texts
 
 
 def test_picker_shows_tier_and_latency(monkeypatch):
@@ -426,7 +425,7 @@ def test_picker_shows_tier_and_latency(monkeypatch):
     page = _FakePage()
     mp.show_model_picker(page, NS(ai_model="fast"), NS(storage=None))
     texts = _flatten_texts(page.dialogs[-1])
-    assert "High" in texts and "Medium" in texts
+    assert "高" in texts and "中" in texts
     assert "120ms" in texts and "2.4s" in texts
 
 
@@ -438,8 +437,8 @@ def test_model_label_and_subtitle_come_from_the_catalog():
     model_catalog._catalog_fetched_at = 0.0
 
     state = NS(ai_model="")
-    assert "Selecting the fastest" in mp.model_label(state)
-    assert "fastest model is selected" in mp.model_subtitle(state)
+    assert "正在选择最快的模型" in mp.model_label(state)
+    assert "自动选择最快模型" in mp.model_subtitle(state)
 
     model_catalog.apply_catalog([_row("m", "high", 100)])
     state = NS(ai_model="m")
@@ -449,12 +448,12 @@ def test_model_label_and_subtitle_come_from_the_catalog():
     # Empty preference uses the serving model (ranked best)
     state = NS(ai_model="")
     assert mp.model_label(state) == "m"
-    assert "Fastest available: m" in mp.model_subtitle(state)
+    assert "当前最快: m" in mp.model_subtitle(state)
 
     # A saved pick the router no longer offers says so.
     state = NS(ai_model="gone")
     assert mp.model_label(state) == "gone"
-    assert "Not offered" in mp.model_subtitle(state)
+    assert "当前路由未提供" in mp.model_subtitle(state)
 
 
 # ── wallet ─────────────────────────────────────────────────────────────────
@@ -623,11 +622,11 @@ def test_ai_section_lists_the_router_row():
     page, state, services, _ = _stubs()
     column = build_ai_section(page, state, services)
     texts = _flatten_texts(column)
-    assert "Router" in texts, texts
+    assert "模型路由" in texts, texts
     # No Start button: the router starts with the app (router_watchdog), so a
     # button that offers to do what already happened only confuses.
-    assert "Start router" not in texts, texts
-    assert any("It starts automatically." in t for t in texts), texts
+    assert "启动路由" not in texts, texts
+    assert any("会自动启动" in t for t in texts), texts
 
 
 def test_router_status_ready_names_its_port():
@@ -639,7 +638,7 @@ def test_router_status_ready_names_its_port():
 
     line = _router_status_line(_S())
     assert "8083" in line, line
-    assert "Running" in line, line
+    assert "运行" in line, line
 
 
 def test_router_status_unavailable_says_what_start_does():
@@ -650,7 +649,7 @@ def test_router_status_unavailable_says_what_start_does():
         ai_router_port = None
 
     line = _router_status_line(_S())
-    assert "Start it" in line, line
+    assert "请启动以使用助手" in line, line
     assert "unavailable" not in line.lower(), line
 
 
@@ -661,8 +660,8 @@ def test_router_status_stopped_is_honest():
         ai_router_status = "stopped"
         ai_router_port = None
 
-    assert "stopped" in _router_status_line(_S()).lower()
-    assert "Start it" in _router_status_line(_S())
+    assert "已停止" in _router_status_line(_S())
+    assert "请启动以使用助手" in _router_status_line(_S())
     assert _router_is_up(_S()) is False
 
 

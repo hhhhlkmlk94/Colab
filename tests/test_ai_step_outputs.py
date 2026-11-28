@@ -211,7 +211,7 @@ def test_render_shows_the_outputs_for_a_done_row(tmp_path, monkeypatch):
     assert "hi" in joined, "the tool output text did not render"
     # Open Notebook / Open Terminal are removed pending the assistant-notebook
     # redesign; the notebook's own Copy Output button stays.
-    assert "Copy Output" in joined, "the notebook's own copy button is missing"
+    assert "复制输出" in joined, "the notebook's own copy button is missing"
 
 
 def test_follow_up_pills_render_after_a_done_turn(tmp_path, monkeypatch):

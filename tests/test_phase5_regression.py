@@ -25,7 +25,7 @@ def test_auto_stop_copy_present_in_behavior_section():
     from screens.settings import behavior_section
 
     src = inspect.getsource(behavior_section.build_behavior_section)
-    assert "Auto-stop sessions on exit" in src
+    assert "退出应用时自动停止会话" in src
     assert "Keep-Alive" not in src
     assert "TIP_KEEP_ALIVE" not in src
 

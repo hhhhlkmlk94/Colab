@@ -105,7 +105,7 @@ def test_the_settings_tab_renders_through_the_real_app_shell(shell):
     body = node._b
     assert body is not None, "AppShell rendered nothing"
     texts = texts_of(body)
-    assert "Settings" in texts or "APPEARANCE" in texts, texts[:20]
+    assert "设置" in texts or "外观主题" in texts, texts[:20]
 
 
 def test_the_settings_screen_is_a_component():

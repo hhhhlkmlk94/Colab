@@ -54,10 +54,10 @@ def test_the_router_url_field_and_its_controls_are_gone():
 def test_the_router_row_still_names_the_router_and_the_port():
     """It stays a row, and it still tells you where the router is."""
     text = _ai_section()
-    assert '"Router"' in text, "the Router row title is gone"
+    assert '"模型路由"' in text, "the Router row title is gone"
     # The status line already carries the port.
-    assert "Running on 127.0.0.1" in text, "the status line no longer names the port"
-    assert "starts automatically" in text, "the row says the router starts"
+    assert "127.0.0.1:{port}" in text, "the status line no longer names the port"
+    assert "会自动启动" in text, "the row says the router starts"
 
 
 def test_the_address_is_shown_read_only():

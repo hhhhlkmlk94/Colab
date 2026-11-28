@@ -182,7 +182,7 @@ def test_a_raising_action_is_caught_and_does_not_crash():
     notifications.show_notification = lambda p, m, is_error=False: notices.append(m)
     open_command_palette(page, [("Boom", ft.Icons.WARNING_ROUNDED, "", lambda: 1 / 0)])
     _rows(page.dialogs[-1])[0].on_click(None)
-    assert notices == ["That action failed."]
+    assert notices == ["操作执行失败。"]
 
 
 # ── degenerate input ────────────────────────────────────────────────────────

@@ -75,9 +75,9 @@ def test_the_premium_row_subtitle_is_token_truthful():
     """paid_through drives the dates; its absence marks a lifetime licence."""
     text = _card()
     assert "paid_through" in text
-    assert "thank you!" in text
-    assert "renews monthly" in text and "renews yearly" in text
-    assert "active until" in text
+    assert "感谢支持!" in text
+    assert "按月续费" in text and "按年续费" in text
+    assert "有效期至" in text
 
 
 def test_products_render_from_the_catalog_like_ktv():
@@ -152,10 +152,10 @@ def test_row_order_is_status_products_recovery_restore():
     texts = _flatten(card)
     order = []
     for needle in (
-        "ColabShell Premium",
+        "ColabShell 高级版",
         "Lifetime",
-        "Your recovery ID",
-        "Restore purchases",
+        "您的恢复码",
+        "恢复购买",
     ):
         found = next((i for i, t in enumerate(texts) if needle in t), -1)
         order.append(found)
@@ -185,7 +185,7 @@ def test_restore_toast_is_ktvs_platform_honest_copy():
     """KTV:1093 — the unlock toast is platform-honest, not a generic string."""
     text = _card()
     assert "premium_unlocked_message" in text
-    assert '"Premium unlocked. Ads removed."' in text
+    assert '"高级版已解锁。"' in text
 
 
 def test_busy_disables_the_buy_buttons():

@@ -194,9 +194,9 @@ def test_usage_card_helpers():
     rows, needs_copy = format_usage_values(
         {"balance": 12.34, "rate": 1.23, "assignments": 2}
     )
-    assert rows[0] == ("Compute-unit balance", "12.34 compute units")
-    assert rows[1] == ("Usage rate", "1.23/hr")
-    assert rows[2] == ("Active assignments", "2")
+    assert rows[0] == ("计算单元余额", "12.34 计算单元")
+    assert rows[1] == ("消耗速率", "1.23/小时")
+    assert rows[2] == ("运行中实例", "2")
     assert needs_copy is False
     _, needs_copy = format_usage_values({"balance": 0.0, "rate": 0.0, "assignments": 0})
     assert needs_copy is True

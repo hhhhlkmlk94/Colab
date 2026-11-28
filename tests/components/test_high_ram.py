@@ -154,9 +154,9 @@ def test_picker_tpu_v6e1_labeled_pro_not_free():
         for o in (c.options or [])
         if isinstance(getattr(o, "text", None), str)
     ]
-    assert "v6e1  ·  Pro" in labels
-    assert "v5e1  ·  Free tier" in labels
-    assert "v6e1  ·  Free tier" not in labels
+    assert "v6e1  ·  Pro 订阅" in labels
+    assert "v5e1  ·  免费版" in labels
+    assert "v6e1  ·  免费版" not in labels
 
 
 def test_env_dialog_accepts_custom_titles():

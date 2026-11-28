@@ -143,7 +143,7 @@ def test_header_has_the_five_controls_ddgs_ships(tmp_path, monkeypatch):
     session = _session(tmp_path, monkeypatch)
     buttons = _find_all(session.view, ft.IconButton)
     tooltips = {b.tooltip for b in buttons}
-    for expected in ("Minimize assistant", "New chat", "Past chats"):
+    for expected in ("最小化助手", "新建对话", "历史对话"):
         assert expected in tooltips, f"missing header button: {expected}"
 
 
@@ -236,8 +236,8 @@ def test_model_rows_carry_their_tier(tmp_path, monkeypatch):
     session = _session(tmp_path, monkeypatch)
     pill = _find(session.view, ft.PopupMenuButton)
     all_text = " ".join(_texts(pill))
-    assert "high tier" in all_text, all_text
-    assert "medium tier" in all_text, all_text
+    assert "高档" in all_text, all_text
+    assert "中档" in all_text, all_text
 
 
 def test_picking_a_model_persists_it(tmp_path, monkeypatch):

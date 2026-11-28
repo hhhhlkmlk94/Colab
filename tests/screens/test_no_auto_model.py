@@ -151,7 +151,7 @@ def test_the_pill_spins_while_ready_but_model_less():
     state.ai_router_port = 8082
     try:
         ps = pill_state()
-        assert ps.label == "Starting gateway…", ps.label
+        assert ps.label == "正在启动网关…", ps.label
         assert ps.spinning is True
         assert ps.discovering is True
     finally:

@@ -56,16 +56,16 @@ def test_notebook_mode_excludes_terminal_actions():
     items = _get_menu_items(fab)
     
     # Terminal actions should NOT be in notebook mode
-    assert "New Terminal" not in items, "Notebook mode should not show 'New Terminal'"
-    assert "Copy Selection" not in items, "Notebook mode should not show 'Copy Selection'"
-    assert "Paste" not in items, "Notebook mode should not show 'Paste'"
-    assert "Clear Terminal" not in items, "Notebook mode should not show 'Clear Terminal'"
+    assert "新建终端" not in items, "Notebook mode should not show '新建终端'"
+    assert "复制选中内容" not in items, "Notebook mode should not show '复制选中内容'"
+    assert "粘贴" not in items, "Notebook mode should not show '粘贴'"
+    assert "清空终端" not in items, "Notebook mode should not show '清空终端'"
     
     # Notebook actions SHOULD be in notebook mode
-    assert "Import .ipynb / .py" in items, "Notebook mode should show 'Import .ipynb / .py'"
-    assert "Rename Notebook" in items, "Notebook mode should show 'Rename Notebook'"
-    assert "Export Notebook…" in items, "Notebook mode should show 'Export Notebook…'"
-    assert "Clear All Outputs" in items, "Notebook mode should show 'Clear All Outputs'"
+    assert "导入 .ipynb / .py" in items, "Notebook mode should show '导入 .ipynb / .py'"
+    assert "重命名笔记本" in items, "Notebook mode should show '重命名笔记本'"
+    assert "导出笔记本…" in items, "Notebook mode should show '导出笔记本…'"
+    assert "清空所有输出" in items, "Notebook mode should show '清空所有输出'"
 
 
 def test_terminal_mode_excludes_notebook_actions():
@@ -103,16 +103,16 @@ def test_terminal_mode_excludes_notebook_actions():
     items = _get_menu_items(fab)
     
     # Notebook actions should NOT be in terminal mode
-    assert "Import .ipynb / .py" not in items, "Terminal mode should not show 'Import .ipynb / .py'"
-    assert "Rename Notebook" not in items, "Terminal mode should not show 'Rename Notebook'"
-    assert "Export Notebook…" not in items, "Terminal mode should not show 'Export Notebook…'"
-    assert "Clear All Outputs" not in items, "Terminal mode should not show 'Clear All Outputs'"
+    assert "导入 .ipynb / .py" not in items, "Terminal mode should not show '导入 .ipynb / .py'"
+    assert "重命名笔记本" not in items, "Terminal mode should not show '重命名笔记本'"
+    assert "导出笔记本…" not in items, "Terminal mode should not show '导出笔记本…'"
+    assert "清空所有输出" not in items, "Terminal mode should not show '清空所有输出'"
     
     # Terminal actions SHOULD be in terminal mode
-    assert "New Terminal" in items, "Terminal mode should show 'New Terminal'"
-    assert "Copy Selection" in items, "Terminal mode should show 'Copy Selection'"
-    assert "Paste" in items, "Terminal mode should show 'Paste'"
-    assert "Clear Terminal" in items, "Terminal mode should show 'Clear Terminal'"
+    assert "新建终端" in items, "Terminal mode should show '新建终端'"
+    assert "复制选中内容" in items, "Terminal mode should show '复制选中内容'"
+    assert "粘贴" in items, "Terminal mode should show '粘贴'"
+    assert "清空终端" in items, "Terminal mode should show '清空终端'"
 
 
 def test_shared_actions_appear_in_both_modes():
@@ -151,9 +151,9 @@ def test_shared_actions_appear_in_both_modes():
         items = _get_menu_items(fab)
         
         # Shared actions should be in both modes
-        assert "Manage Files" in items, f"{mode} mode should show 'Manage Files'"
-        assert "Restart Kernel" in items, f"{mode} mode should show 'Restart Kernel'"
-        assert "Stop Session" in items, f"{mode} mode should show 'Stop Session'"
+        assert "管理文件" in items, f"{mode} mode should show '管理文件'"
+        assert "重启内核" in items, f"{mode} mode should show '重启内核'"
+        assert "停止会话" in items, f"{mode} mode should show '停止会话'"
 
 
 if __name__ == "__main__":
